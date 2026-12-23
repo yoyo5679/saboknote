@@ -98,7 +98,8 @@ def workbook_labs():
 # ---------------------------------------------------------------- 공통 틀
 ADSENSE = """    <meta name="google-adsense-account" content="ca-pub-4943960812497979">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4943960812497979"
-        crossorigin="anonymous"></script>"""
+        crossorigin="anonymous"></script>
+    <script defer src="/track.js?v=1"></script>"""
 
 CSS = """
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -546,7 +547,7 @@ PRIVACY = f"""<p>사복노트(사회복지사 비밀노트, 이하 "서비스")�
 <tr><td>프롬프트 보관함</td><td>담아 둔 프롬프트, 빈칸에 저장한 입력</td><td>다른 기기에서 이어 쓰기</td><td>이용자가 지울 때까지</td></tr>
 <tr><td>감정 파쇄기 '선배에게 털어놓기'</td><td>힘듦 정도(1~5), 주제 태그(최대 3개), 위로 한 줄</td><td>성장 궤적(회고) 보여 주기</td><td>이용자가 지울 때까지 (성장 궤적 화면에서 직접 삭제)</td></tr>
 <tr><td>게임 기록</td><td>닉네임, 점수, 게임 진행 기록</td><td>랭킹 표시, 이어 하기</td><td>서비스 종료 시까지</td></tr>
-<tr><td>이용 통계 (자동)</td><td>날짜별 기능 이용 횟수, 유입 경로 분류(예: 인스타그램, 검색), 익명 계정 식별자</td><td>서비스 개선</td><td>수집일로부터 2년</td></tr>
+<tr><td>이용 통계 (자동)</td><td>날짜별 기능 이용 횟수와 방문한 페이지, 유입 경로 분류(예: 인스타그램, 검색), 익명 계정 식별자</td><td>서비스 개선</td><td>수집일로부터 2년</td></tr>
 <tr><td>접속 기록 (자동)</td><td>IP 주소, 브라우저 정보, 접속 시각</td><td>보안, 오류 확인</td><td>호스팅·데이터베이스 업체의 보관 정책에 따름</td></tr>
 </table></div>
 <p>다음 정보는 서버로 보내지 않습니다. 감정 파쇄기에 적고 파쇄한 글은 이용자의 기기 안에서만 처리합니다. 사진 모자이크·사진 압축·PDF 압축·이미지 변환 도구는 파일을 기기 안에서 처리합니다. 자립 어드벤처 게임 기록은 이용자의 브라우저에만 저장합니다. 사회복지사 유형 테스트는 누가 했는지 알 수 없도록 결과 유형만 통계로 저장합니다.</p>
