@@ -169,25 +169,32 @@ try {
         "부양의무자(부모/자녀)와의 실질적인 가족관계 단절 여부를 확인하셨나요?"
     ];
 
-    const LTC_THRESHOLDS_2026 = {
-        1: 2512900,
-        2: 2331200,
-        3: 1528200,
-        4: 1409700,
-        5: 1208900,
-        6: 676320 // 인지지원
+    /* --- 해마다 바뀌는 기준 금액 ---
+       새해가 되면(한국 시간 1월 1일 0시) 자동으로 그해 기준을 쓴다. 다음 해 값이 나오면 한 덩어리만 추가하면 된다.
+       2027 출처: 중위소득 = 복지부 보도자료(2026.7.28), 장기요양 수가·한도 = 복지부 보도자료(2026.10.30, 장기요양위원회 의결),
+       최저임금 = 고용노동부 고시 제2026-60호. 고용보험 2.0%(근로자 1.0%) 인상안은 2026.12.23 현재 공포 전이라 0.9%로 둔다.
+       ins = 근로자 부담률(국민연금·건강보험·고용보험), care = 건강보험료 대비 장기요양보험료율 */
+    const YEAR_BASE = {
+        2026: {
+            income: { 1: 2564238, 2: 4199292, 3: 5359036, 4: 6494738, 5: 7556719, 6: 8555952 },
+            wage: { hour: 10320, month: 2156880, up: '1.7%' },
+            ltcLimit: { 1: 2512900, 2: 2331200, 3: 1528200, 4: 1409700, 5: 1208900, 6: 676320 }, // 6 = 인지지원
+            ltcVisit: { 30: 17450, 60: 25320, 90: 34120, 120: 43430, 150: 50640, 180: 57020, 210: 63530, 240: 70080 },
+            ins: { pension: 0.0475, health: 0.03595, emp: 0.009, care: 0.1314 }
+        },
+        2027: {
+            income: { 1: 2736042, 2: 4480645, 3: 5718091, 4: 6929885, 5: 8063019, 6: 9129201 },
+            wage: { hour: 10700, month: 2236300, up: '3.7%' },
+            ltcLimit: { 1: 2891400, 2: 2682300, 3: 1586300, 4: 1462000, 5: 1254900, 6: 700200 },
+            ltcVisit: { 30: 18110, 60: 26280, 90: 35420, 120: 45080, 150: 52560, 180: 59190, 210: 65940, 240: 72740 },
+            ins: { pension: 0.05, health: 0.03595, emp: 0.009, care: 0.139 }
+        }
     };
-
-    const LTC_HOURLY_RATES_2026 = {
-        30: 17450,
-        60: 25320,
-        90: 34120,
-        120: 43430,
-        150: 50640,
-        180: 57020,
-        210: 63530,
-        240: 70080
-    };
+    const BASE_YEARS = Object.keys(YEAR_BASE).map(Number);
+    function baseYear() {
+        const y = Number(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 4));
+        return Math.min(Math.max(y, BASE_YEARS[0]), BASE_YEARS[BASE_YEARS.length - 1]);
+    }
 
     /* --- Newsletter Reader (비밀 편지) --- */
     // 출시 알림을 받는 상품 (보물창고 버튼이 source로 보냄) — 구독 기록에 남겨 상품별 수요를 센다
@@ -1832,41 +1839,26 @@ try {
 
 
 
-    /* --- 2026 KPI Dashboard --- */
-
-    // Base 100% Median Income for 1,2,3,4,5,6 person households (2026)
-    const MED_INCOME_BASE = { 1: 2564238, 2: 4199292, 3: 5359036, 4: 6494738, 5: 7556719, 6: 8555952 };
-
-    // Key KPI data for 2026
-    const KPI_DATA_2026 = {
-        basicLiving: {
-            1: '820,556원',
-            2: '1,343,773원',
-            3: '1,714,892원',
-            4: '2,078,316원',
-            5: '2,418,150원',
-            6: '2,737,905원'
-        },
-        ltcLimits: {
-            1: '2,512,900원',
-            2: '2,331,200원',
-            3: '1,528,200원',
-            4: '1,409,700원',
-            5: '1,208,900원',
-            6: '676,320원'
-        }
-    };
+    /* --- KPI Dashboard --- */
 
     function initDashboard() {
+        const now = YEAR_BASE[baseYear()];
+        const homeK = document.getElementById('home-income-k');
+        const homeV = document.getElementById('home-income-v');
+        if (homeK) homeK.innerText = `${baseYear()} 기준 중위소득 (1인)`;
+        if (homeV) homeV.innerText = now.income[1].toLocaleString() + '원';
+
         const dashBtn = document.getElementById('open-dashboard');
         if (dashBtn) {
-            dashBtn.onclick = () => {
+            const renderDash = (year) => {
+                const base = YEAR_BASE[year];
+                const won = (n) => n.toLocaleString() + '원';
                 const ratios = [0.6, 0.8, 1.0, 1.2, 1.4, 1.8];
                 let incomeHtml = '';
 
                 [1, 2, 3, 4, 5, 6].forEach(size => {
                     let ratioBlocks = ratios.map(r => {
-                        let val = Math.round(MED_INCOME_BASE[size] * r);
+                        let val = Math.round(base.income[size] * r);
                         const isNew = r === 1.8;
                         return `<div class="result-item" style="padding:6px 0; border-bottom:1px solid var(--border); ${isNew ? 'background:#fffbeb;' : ''}">
                                 <span class="result-label" style="color:${isNew ? '#d97706' : '#64748b'}; font-weight:${isNew ? '800' : '400'}">${Math.round(r * 100)}%${isNew ? ' 🆕' : ''}</span>
@@ -1888,6 +1880,9 @@ try {
                     <button class="kpi-sec" data-sec="stats" onclick="switchKpiSec('stats')">📈 사업 근거 통계</button>
                 </div>
                 <div id="kpi-sec-money">
+                <div class="kpi-secs kpi-years">
+                    ${BASE_YEARS.map(y => `<button class="kpi-sec ${y === year ? 'on' : ''}" onclick="switchKpiYear(${y})">${y}년${y === baseYear() ? ' (올해)' : y > baseYear() ? ' (새해)' : ''}</button>`).join('')}
+                </div>
                 <div class="admin-tabs" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:20px; padding:4px; background:var(--surface-3); border-radius:12px;">
                     <button class="tab-btn active" id="kpi-tab-wage" onclick="switchKpiTab('wage')" style="padding:10px 4px; border:none; border-radius:8px; background:var(--surface); font-weight:700; color:var(--primary); box-shadow:0 2px 4px rgba(0,0,0,0.05); font-size:0.75rem; transition:all 0.2s; white-space:nowrap;">💰 최저임금</button>
                     <button class="tab-btn" id="kpi-tab-income" onclick="switchKpiTab('income')" style="padding:10px 4px; border:none; border-radius:8px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.75rem; transition:all 0.2s; white-space:nowrap;">🌳 중위소득</button>
@@ -1898,9 +1893,9 @@ try {
                 <div id="kpi-content-wage" style="animation: fadeIn 0.3s ease;">
                     <div style="background:var(--primary); color:white; padding:24px; border-radius:24px; margin-bottom:20px; position:relative; overflow:hidden">
                         <div style="position:relative; z-index:2">
-                            <p style="font-size:0.85rem; opacity:0.8">올해의 핵심 숫자</p>
-                            <h3 style="font-size:1.8rem; font-weight:900; margin-top:4px">10,320원</h3>
-                            <p style="font-size:0.9rem; font-weight:700; margin-top:2px">2026년 최저임금 (시급)</p>
+                            <p style="font-size:0.85rem; opacity:0.8">${year}년 핵심 숫자</p>
+                            <h3 style="font-size:1.8rem; font-weight:900; margin-top:4px">${won(base.wage.hour)}</h3>
+                            <p style="font-size:0.9rem; font-weight:700; margin-top:2px">${year}년 최저임금 (시급)</p>
                         </div>
                         <div style="position:absolute; right:-20px; bottom:-20px; font-size:120px; opacity:0.1">💰</div>
                     </div>
@@ -1908,25 +1903,25 @@ try {
                         <p style="font-size:0.9rem; font-weight:800; color:var(--text-1); margin-bottom:12px;">📋 최저임금 상세</p>
                         <div class="result-item" style="padding:8px 0; border-bottom:1px solid var(--border);">
                             <span class="result-label" style="color:var(--text-5)">시급</span>
-                            <span class="result-value" style="font-weight:700; color:var(--text-2)">10,320원</span>
+                            <span class="result-value" style="font-weight:700; color:var(--text-2)">${won(base.wage.hour)}</span>
                         </div>
                         <div class="result-item" style="padding:8px 0; border-bottom:1px solid var(--border);">
                             <span class="result-label" style="color:var(--text-5)">일급 (8시간)</span>
-                            <span class="result-value" style="font-weight:700; color:var(--text-2)">82,560원</span>
+                            <span class="result-value" style="font-weight:700; color:var(--text-2)">${won(base.wage.hour * 8)}</span>
                         </div>
                         <div class="result-item" style="padding:8px 0; border-bottom:1px solid var(--border);">
                             <span class="result-label" style="color:var(--text-5)">월급 (209시간)</span>
-                            <span class="result-value" style="font-weight:700; color:var(--text-2)">2,156,880원</span>
+                            <span class="result-value" style="font-weight:700; color:var(--text-2)">${won(base.wage.month)}</span>
                         </div>
                         <div class="result-item" style="padding:8px 0;">
                             <span class="result-label" style="color:var(--text-5)">전년 대비</span>
-                            <span class="result-value" style="font-weight:700; color:#ef4444">↑ 1.7%</span>
+                            <span class="result-value" style="font-weight:700; color:#ef4444">↑ ${base.wage.up}</span>
                         </div>
                     </div>
                 </div>
 
                 <div id="kpi-content-income" style="display:none; animation: fadeIn 0.3s ease;">
-                    <p style="font-size:1.0rem; font-weight:800; color:var(--text-1); margin-bottom:12px">💎 2026년 가구 규모별 중위소득 기준표</p>
+                    <p style="font-size:1.0rem; font-weight:800; color:var(--text-1); margin-bottom:12px">💎 ${year}년 가구 규모별 중위소득 기준표</p>
                     ${incomeHtml}
                 </div>
 
@@ -1936,10 +1931,10 @@ try {
                         <p style="font-size:0.8rem; color:#fb7185;">기준 중위소득의 32% 이하</p>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px">
-                        ${Object.entries(KPI_DATA_2026.basicLiving).map(([size, val]) => `
+                        ${Object.entries(base.income).map(([size, inc]) => `
                             <div style="background:#fff1f2; padding:12px; border-radius:12px; border:1px solid #ffe4e6">
                                 <p style="font-size:0.75rem; color:#fb7185; margin-bottom:2px;">${size}인 가구</p>
-                                <p style="font-size:1.0rem; font-weight:800; color:#e11d48">${val}</p>
+                                <p style="font-size:1.0rem; font-weight:800; color:#e11d48">${won(Math.round(inc * 0.32))}</p>
                             </div>
                         `).join('')}
                     </div>
@@ -1948,13 +1943,13 @@ try {
                 <div id="kpi-content-ltc" style="display:none; animation: fadeIn 0.3s ease;">
                     <div style="background:var(--tint-primary); padding:16px; border-radius:16px; border:1px solid #e0f2fe; margin-bottom:16px;">
                         <p style="font-size:0.9rem; font-weight:800; color:#0369a1; margin-bottom:4px;">📌 장기요양 재가급여 월 한도액</p>
-                        <p style="font-size:0.8rem; color:#0ea5e9;">2026년 기준 등급별 한도액</p>
+                        <p style="font-size:0.8rem; color:#0ea5e9;">${year}년 기준 등급별 한도액</p>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(100px, 1fr)); gap:8px">
-                        ${Object.entries(KPI_DATA_2026.ltcLimits).map(([grade, val]) => `
+                        ${Object.entries(base.ltcLimit).map(([grade, val]) => `
                             <div style="background:var(--tint-primary); padding:10px; border-radius:12px; border:1px solid #e0f2fe; text-align:center">
-                                <p style="font-size:0.7rem; color:#0ea5e9; margin-bottom:2px;">${grade}등급</p>
-                                <p style="font-size:0.9rem; font-weight:800; color:#0369a1">${val.replace('원', '')}</p>
+                                <p style="font-size:0.7rem; color:#0ea5e9; margin-bottom:2px;">${grade === '6' ? '인지지원' : grade + '등급'}</p>
+                                <p style="font-size:0.9rem; font-weight:800; color:#0369a1">${val.toLocaleString()}</p>
                             </div>
                         `).join('')}
                     </div>
@@ -1966,13 +1961,16 @@ try {
                                 </div>
                 <div id="kpi-sec-stats" style="display:none;"></div>
                 `;
-                openModal('2026 핵심 지표 대시보드', content, 'ltc');
-                if (typeof switchKpiTab === 'function') switchKpiTab('wage');
+                openModal(`${year} 핵심 지표 대시보드`, content, 'ltc');
+                switchKpiTab(window._kpiTab || 'wage');
             };
+            dashBtn.onclick = () => { window._kpiTab = 'wage'; renderDash(baseYear()); };
+            window.switchKpiYear = renderDash; // 보던 탭 그대로 연도만 바꾼다
         }
     }
 
     window.switchKpiTab = function (tabName) {
+        window._kpiTab = tabName;
         const tabs = ['wage', 'income', 'basic', 'ltc'];
         tabs.forEach(t => {
             const content = document.getElementById(`kpi-content-${t}`);
@@ -2150,87 +2148,11 @@ try {
         if (b) { b.click(); switchKpiSec('stats'); }
     };
     window.switchKpiSec = function (sec) {
-        document.querySelectorAll('.kpi-sec').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+        document.querySelectorAll('.kpi-sec[data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
         const money = document.getElementById('kpi-sec-money'), stats = document.getElementById('kpi-sec-stats');
         if (money) money.style.display = sec === 'money' ? 'block' : 'none';
         if (stats) { stats.style.display = sec === 'stats' ? 'block' : 'none'; if (sec === 'stats' && !stats.innerHTML) renderStats(''); }
     };
-
-    window.showLTCUpdateDetails = function () {
-        const content = `
-            <div style="background:var(--tint-primary); border-radius:20px; padding:24px; margin-bottom:24px; border:1px solid #e0f2fe;">
-                <h3 style="font-size:1.3rem; font-weight:900; color:#0369a1; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
-                    <span>⚖️</span> 2026년 장기요양 주요 변경사항
-                </h3>
-                <p style="font-size:0.95rem; color:#0c4a6e; line-height:1.6; margin-bottom:0;">
-                    2026년도는 초고령사회 진입에 대응하여 <strong>재가 서비스 한도액이 대폭 인상</strong>되었습니다. 어르신들이 살던 곳에서 더 오래 머무실 수 있도록 지원이 강화되었습니다.
-                </p>
-            </div>
-
-            <div class="kpi-section" style="margin-bottom:24px;">
-                <p style="font-size:1rem; font-weight:800; color:var(--text-2); margin-bottom:12px; display:flex; align-items:center; gap:6px;">
-                    <span style="color:#0ea5e9;">●</span> 등급별 재가급여 월 한도액 (2026)
-                </p>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%; border-collapse:collapse; font-size:0.9rem; text-align:center;">
-                        <thead>
-                            <tr style="background:var(--surface-2); border-bottom:2px solid var(--border);">
-                                <th style="padding:12px; color:var(--text-5);">등급</th>
-                                <th style="padding:12px; color:var(--text-5);">월 한도액</th>
-                                <th style="padding:12px; color:var(--text-5);">증감률</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:12px; font-weight:700;">1등급</td>
-                                <td style="padding:12px; font-weight:800; color:#0369a1;">2,512,900원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 22.3%</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:12px; font-weight:700;">2등급</td>
-                                <td style="padding:12px; font-weight:800; color:#0369a1;">2,331,200원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 20.1%</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:12px; font-weight:700;">3등급</td>
-                                <td style="padding:12px; font-weight:800; color:var(--text-2);">1,528,200원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 18.5%</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:12px; font-weight:700;">4등급</td>
-                                <td style="padding:12px; font-weight:800; color:var(--text-2);">1,409,700원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 16.2%</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:12px; font-weight:700;">5등급</td>
-                                <td style="padding:12px; font-weight:800; color:var(--text-2);">1,208,900원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 14.8%</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:12px; font-weight:700;">인지지원</td>
-                                <td style="padding:12px; font-weight:800; color:var(--text-2);">676,320원</td>
-                                <td style="padding:12px; color:#ef4444; font-weight:700;">↑ 12.0%</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div style="background:var(--surface-2); border-radius:16px; padding:20px; border:1px solid var(--border);">
-                <h4 style="font-size:0.95rem; font-weight:800; color:var(--text-2); margin-bottom:10px;">✨ 실무자 체크포인트</h4>
-                <ul style="padding-left:18px; margin:0; font-size:0.85rem; color:var(--text-4); line-height:1.7;">
-                    <li>가족요양비 보전 금액이 등급별로 세분화되었습니다.</li>
-                    <li>주야간보호 미이용 시에도 방문요양 추가 한도 활용이 가능해졌습니다.</li>
-                    <li>본인부담금 감경 대상자(40~60%) 범위가 확대되었으니 대상자별 재확인이 필요합니다.</li>
-                </ul>
-            </div>
-
-            <div style="margin-top:24px; text-align:center;">
-                <button class="btn-primary" onclick="closeModal()" style="width:100%; max-width:200px; background:#1e293b;">확인하였습니다</button>
-            </div>
-        `;
-        openModal('2026 장기요양 업데이트 안내', content, 'ltc');
-    }
 
     // ... (previous code above) ...
 
@@ -3188,7 +3110,7 @@ try {
 
                 <div class="ps-easy-step"><span class="n">1</span>아래 칸을 채워요</div>
                 <div class="ps-fill ps-easy-fill" id="ps-fill">${fieldsHtml}
-                    <p class="ps-note">실명·연락처·주민번호는 쓰지 마세요. "김OO", "70대 여성"처럼 바꿔 쓰면 돼요.</p>
+                    <p class="ps-note">실명·연락처·주민번호는 쓰지 마세요. "김OO", "70대 여성"처럼 바꿔 쓰면 돼요. <a class="ps-mask-link" href="/tools/privacy-mask.html" target="_blank" rel="noopener">🙈 한 번에 가려 주는 도구</a></p>
                 </div>
 
                 <div class="ps-easy-step"><span class="n">2</span>쓰는 AI를 눌러요</div>
@@ -3481,7 +3403,7 @@ ${fields}
 
             <div class="ps-fill" id="ps-fill">
                 <div class="ps-fill-h">✏️ 여기만 채우면 돼요</div>
-                <p class="ps-note">실명·연락처·주민번호는 쓰지 마세요. 비워 두고 복사한 뒤 AI 채팅창에서 채워도 돼요.</p>
+                <p class="ps-note">실명·연락처·주민번호는 쓰지 마세요. 비워 두고 복사한 뒤 AI 채팅창에서 채워도 돼요. <a class="ps-mask-link" href="/tools/privacy-mask.html" target="_blank" rel="noopener">🙈 한 번에 가려 주는 도구</a></p>
                 ${coreHtml}
                 ${restHtml}
                 ${PS_FORM_PROMPTS.includes(type) ? `<div class="ps-form" id="ps-form">${psFormBoxHtml(type)}</div>` : ''}
@@ -4301,6 +4223,8 @@ ${fields}
 
         const openAdminModal = () => {
             trackUse('admin_open');
+            const ins = YEAR_BASE[baseYear()].ins;
+            const pct = (r) => +(r * 100).toFixed(3) + '%';
             const content = `
             <div class="admin-tabs" style="display:flex; flex-direction:column; gap:8px; margin-bottom:24px;">
                 <div class="admin-cats">
@@ -4326,6 +4250,7 @@ ${fields}
                     <button class="tab-btn" id="tab-compressor" onclick="switchAdminTab('compressor')" style="padding:10px 4px; border:none; border-radius:6px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.72rem; transition:all 0.2s; white-space:nowrap;">사진 압축</button>
                     <button class="tab-btn" id="tab-converter" onclick="switchAdminTab('converter')" style="padding:10px 4px; border:none; border-radius:6px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.72rem; transition:all 0.2s; white-space:nowrap;">포맷 변환</button>
                     <button class="tab-btn" id="tab-pdf" onclick="switchAdminTab('pdf')" style="padding:10px 4px; border:none; border-radius:6px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.72rem; transition:all 0.2s; white-space:nowrap;">PDF 압축</button>
+                    <button class="tab-btn" id="tab-mask" onclick="switchAdminTab('mask')" style="grid-column:1 / -1; padding:10px 4px; border:none; border-radius:6px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.72rem; transition:all 0.2s; white-space:nowrap;">🙈 개인정보 가리기</button>
                 </div>
                 <div class="admin-group" data-cat="edu" style="display:none; grid-template-columns: 1fr; gap:6px; padding:4px; background:var(--surface-3); border-radius:10px;">
                     <button class="tab-btn" id="tab-edu" onclick="switchAdminTab('edu')" style="padding:10px 4px; border:none; border-radius:6px; background:transparent; font-weight:600; color:var(--text-5); font-size:0.72rem; transition:all 0.2s; white-space:nowrap;">2026 법정 의무교육 체크리스트</button>
@@ -4457,8 +4382,8 @@ ${fields}
                 <div id="admin-content-payroll" class="tab-content" style="display:none; animation: fadeIn 0.3s ease;">
                     <div class="step-card beautiful-card" style="padding:20px; border-color:#e0f2fe;">
                         <div style="background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:10px; margin-bottom:16px; font-size:0.85rem; color:#92400e;">
-                            ⚠️ <strong>2026년 3월 개정 기준 적용됨</strong><br>
-                            최저임금 10,320원 및 인상된 4대보험 요율이 적용되었습니다.
+                            ⚠️ <strong>${baseYear()}년 기준으로 계산해요</strong><br>
+                            최저임금 ${YEAR_BASE[baseYear()].wage.hour.toLocaleString()}원, 국민연금 ${pct(ins.pension)}·건강보험 ${pct(ins.health)}·고용보험 ${pct(ins.emp)} (직원 부담분)
                         </div>
 
                         <!-- ============================================
@@ -4576,10 +4501,10 @@ ${fields}
                                     <span id="pr-ee-totalDeduct" style="font-weight:900; color:#0369a1; font-size:1.2rem;">0원</span>
                                 </div>
                                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:0.8rem;">
-                                    <div style="color:var(--text-5);">국민연금 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">4.5%</span> <span id="pr-ee-pension" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
-                                    <div style="color:var(--text-5);">건강보험 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">3.54%</span> <span id="pr-ee-health" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
-                                    <div style="color:var(--text-5);">고용보험 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">0.9%</span> <span id="pr-ee-emp" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
-                                    <div style="color:var(--text-5);">장기요양 <span id="pr-rate-care" style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">12.9%</span> <span id="pr-ee-care" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
+                                    <div style="color:var(--text-5);">국민연금 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">${pct(ins.pension)}</span> <span id="pr-ee-pension" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
+                                    <div style="color:var(--text-5);">건강보험 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">${pct(ins.health)}</span> <span id="pr-ee-health" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
+                                    <div style="color:var(--text-5);">고용보험 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">${pct(ins.emp)}</span> <span id="pr-ee-emp" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
+                                    <div style="color:var(--text-5);">장기요양 <span id="pr-rate-care" style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">${pct(ins.care)}</span> <span id="pr-ee-care" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
                                     <div style="color:var(--text-5);">소득세 <span id="pr-rate-inc" style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">-</span> <span id="pr-ee-incTax" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
                                     <div style="color:var(--text-5);">지방소득세 <span style="font-size:0.65rem; color:var(--text-6); margin-left:4px;">10%</span> <span id="pr-ee-locTax" style="float:right; color:var(--text-1); font-weight:700;">0</span></div>
                                 </div>
@@ -4675,19 +4600,19 @@ ${fields}
                                         <div style="font-weight:800; color:#991b1b; font-size:0.9rem; margin-bottom:8px;">🛡️ 4대보험 (내 월급에서 빠지는 것들)</div>
                                         <div style="font-size:0.8rem; color:#78716c; line-height:1.6;">
                                             <div style="margin-bottom:8px;">
-                                                <strong style="color:#dc2626;">① 국민연금 (~4.5%)</strong><br>
+                                                <strong style="color:#dc2626;">① 국민연금 (${pct(ins.pension)})</strong><br>
                                                 나중에 은퇴하면 돌려받는 저축 같은 것! 회사도 반반 내요 🤝
                                             </div>
                                             <div style="margin-bottom:8px;">
-                                                <strong style="color:#2563eb;">② 건강보험 (~3.54%)</strong><br>
+                                                <strong style="color:#2563eb;">② 건강보험 (${pct(ins.health)})</strong><br>
                                                 병원 갈 때 30%만 내는 이유가 바로 이거! 매달 내는 건보료 덕분이에요 🏥
                                             </div>
                                             <div style="margin-bottom:8px;">
-                                                <strong style="color:#16a34a;">③ 장기요양 (건보료의 ~12.95%)</strong><br>
+                                                <strong style="color:#16a34a;">③ 장기요양 (건보료의 ${pct(ins.care)})</strong><br>
                                                 어르신들 요양 서비스 비용! 건강보험에 덧붙여서 나가요 👴
                                             </div>
                                             <div>
-                                                <strong style="color:#2563eb;">④ 고용보험 (~0.9%)</strong><br>
+                                                <strong style="color:#2563eb;">④ 고용보험 (${pct(ins.emp)})</strong><br>
                                                 실직하면 실업급여 받을 수 있는 보험! 미래의 안전망이에요 🪂
                                             </div>
                                         </div>
@@ -5050,6 +4975,14 @@ ${fields}
             </div>
 
             <!-- PDF 용량 줄이기 탭 내용 -->
+            <div id="admin-content-mask" class="tab-content" style="display:none; animation: fadeIn 0.3s ease;">
+                <div class="step-card beautiful-card" style="padding:20px;">
+                    <h4 style="color:var(--text-1); font-weight:800; font-size:1.1rem; margin-bottom:4px; text-align:center;">🙈 개인정보 가리기</h4>
+                    <p style="text-align:center; color:var(--text-5); font-size:0.85rem; margin-bottom:16px;">AI에 붙여 넣기 전에 여기 먼저! 글은 내 기기 밖으로 안 나가요.</p>
+                    <div id="mask-app"></div>
+                </div>
+            </div>
+
             <div id="admin-content-pdf" class="tab-content" style="display:none; animation: fadeIn 0.3s ease;">
                 <style>
                     .pdf-drop-zone { border:2px dashed var(--border-strong); border-radius:16px; padding:30px 20px; text-align:center; background:var(--surface); cursor:pointer; transition:all 0.2s; margin-bottom:20px; }
@@ -5275,9 +5208,9 @@ ${fields}
         const time = parseInt(document.getElementById('ltc-time').value);
         const days = parseInt(document.getElementById('ltc-days').value) || 0;
 
-        const limit = LTC_THRESHOLDS_2026[grade];
+        const limit = YEAR_BASE[baseYear()].ltcLimit[grade];
         const gasanRate = parseFloat(document.getElementById('ltc-calc-gasan-value').value) / 100;
-        const basePrice = LTC_HOURLY_RATES_2026[time];
+        const basePrice = YEAR_BASE[baseYear()].ltcVisit[time];
         // 수가에 가산율 적용 (원단위 절사 또는 반올림 등 기준이 있으나, 통상 수가에 가산을 곱함)
         const unitPrice = Math.floor(basePrice * (1 + gasanRate));
         const totalUsage = unitPrice * days;
@@ -5297,7 +5230,7 @@ ${fields}
             <div class="result-box" >
             <h3>방문요양 모의계산 결과</h3>
             <div class="result-item"><span class="result-label">1회 수가 (${price.toLocaleString()}원 × ${days}일)</span><span style="font-weight:700">${(price * days).toLocaleString()}원</span></div>
-            <div class="result-item"><span class="result-label">2026년 월 한도액</span><span style="color:var(--primary); font-weight:800">${limit.toLocaleString()}원</span></div>
+            <div class="result-item"><span class="result-label">${baseYear()}년 월 한도액</span><span style="color:var(--primary); font-weight:800">${limit.toLocaleString()}원</span></div>
             <div class="result-item" style="color: ${over > 0 ? '#b91c1c' : '#64748b'}"><span class="result-label">한도 초과액 (본인부담)</span><span style="font-weight:${over > 0 ? '700' : '400'}">${over.toLocaleString()}원</span></div>
             <hr style="border:0; border-top:1px solid var(--border); margin:16px 0">
             <div class="result-item"><span class="result-label">정부 지원금 (공단 부담)</span><span style="color:var(--accent); font-weight:800">${Math.round(support).toLocaleString()}원</span></div>
@@ -5661,7 +5594,8 @@ ${fields}
         mosaic: { label: '모자이크', icon: '🖼️' },
         compressor: { label: '사진압축', icon: '📷' },
         converter: { label: '포맷변환', icon: '🔄' },
-        pdf: { label: 'PDF압축', icon: '📄' }
+        pdf: { label: 'PDF압축', icon: '📄' },
+        mask: { label: '정보가리기', icon: '🙈' }
     };
 
     function recordToolUsage(tabName) {
@@ -5704,7 +5638,7 @@ ${fields}
        HOME V2 — 클로드 디자인 개선안 훅
        ============================================================ */
     /* 즐겨찾는 도구 — 별 토글로 홈을 개인화 (localStorage 저장) */
-    // 행정/회계 마스터 안의 12개 계산기 (개별 즐겨찾기 가능 — 해당 탭으로 바로 열림)
+    // 행정/회계 마스터 안의 13개 도구 (개별 즐겨찾기 가능 — 해당 탭으로 바로 열림)
     const ADMIN_SUBTOOLS = [
         { key: 'vat', name: '부가세 계산기', desc: '공급가액·부가세 10% 역산', tint: '#ecfeff' },
         { key: 'budget', name: '단가 계산', desc: '재료비·간식비 단가 산출', tint: '#eff6ff' },
@@ -5718,10 +5652,11 @@ ${fields}
         { key: 'compressor', name: '사진 압축', desc: '첨부용 이미지 용량 줄이기', tint: '#eff6ff' },
         { key: 'converter', name: '포맷 변환', desc: 'HEIC·PNG·JPG 상호 변환', tint: '#fdf4ff' },
         { key: 'pdf', name: 'PDF 압축', desc: '공문·첨부 파일 용량 줄이기', tint: '#fef2f2' },
+        { key: 'mask', name: '개인정보 가리기', desc: 'AI에 넣기 전 이름·번호 가리기', tint: '#ecfdf5' },
     ];
     const ALL_TOOLS = [
         { id: 'prompter', group: '주요 도구', icon: '🪄', name: '비밀 프롬프트', desc: '사례기록·보고서 AI 주문', tint: '#eff6ff', act: () => document.getElementById('open-ai-prompter').click() },
-        { id: 'admin', group: '주요 도구', icon: '💸', name: '행정/회계 마스터', desc: '계산기 12가지 + 의무교육 체크', tint: '#ecfdf5', act: () => document.getElementById('open-admin-calc').click() },
+        { id: 'admin', group: '주요 도구', icon: '💸', name: '행정/회계 마스터', desc: '계산기·도구 13가지 + 의무교육 체크', tint: '#ecfdf5', act: () => document.getElementById('open-admin-calc').click() },
         { id: 'voca', group: '주요 도구', icon: '📖', name: '생존 단어장', desc: '초보 복지사 용어 사전', tint: '#fffbeb', act: () => document.getElementById('open-voca-dict').click() },
         { id: 'eligibility', group: '주요 도구', icon: '💰', name: '수급판정 계산', desc: '기초수급·차상위 기준', tint: '#fef2f2', act: () => document.getElementById('calc-eligibility').click() },
         { id: 'dashboard', group: '주요 도구', icon: '📊', name: '핵심 지표', desc: '중위소득·수가 + 사업 근거 통계', tint: '#f1f5f9', act: () => document.getElementById('open-dashboard').click() },
@@ -5729,7 +5664,7 @@ ${fields}
         { id: 'support', group: '주요 도구', icon: '🔍', name: '지원정보 찾기', desc: '맞춤형 복지서비스 검색', tint: '#eff6ff', act: () => window.open('/benefits/', '_blank') },
         { id: 'request', group: '주요 도구', icon: '🙋', name: '요청하기', desc: '필요한 프롬프트·용어 요청', tint: '#fefce8', act: () => document.getElementById('open-request-modal').click() },
         { id: 'contact', group: '주요 도구', icon: '📮', name: '문의하기', desc: '오류 제보·제휴는 메일로', tint: '#fff7ed', act: () => window.openContactModal() },
-        // 행정/회계 마스터 12개 계산기 (그룹으로 표시)
+        // 행정/회계 마스터 13개 도구 (그룹으로 표시)
         ...ADMIN_SUBTOOLS.map(s => ({
             id: 'adm-' + s.key,
             group: '행정/회계 계산기',
@@ -5941,6 +5876,7 @@ ${fields}
         const contentConverter = document.getElementById('admin-content-converter');
         const contentMosaic = document.getElementById('admin-content-mosaic');
         const contentEdu = document.getElementById('admin-content-edu');
+        const contentMask = document.getElementById('admin-content-mask');
 
         if (contentVat) contentVat.style.display = tabName === 'vat' ? 'block' : 'none';
         if (contentTax) contentTax.style.display = tabName === 'tax' ? 'block' : 'none';
@@ -5954,6 +5890,11 @@ ${fields}
         if (contentPdf) contentPdf.style.display = tabName === 'pdf' ? 'block' : 'none';
         if (contentConverter) contentConverter.style.display = tabName === 'converter' ? 'block' : 'none';
         if (contentMosaic) contentMosaic.style.display = tabName === 'mosaic' ? 'block' : 'none';
+        if (contentMask) {
+            contentMask.style.display = tabName === 'mask' ? 'block' : 'none';
+            const app = document.getElementById('mask-app');
+            if (tabName === 'mask' && app && !app.innerHTML && window.SabokMask) window.SabokMask.mount(app);
+        }
         if (contentEdu) { contentEdu.style.display = tabName === 'edu' ? 'block' : 'none'; if (tabName === 'edu') renderEduChecklist(); }
 
         const btnVat = document.getElementById('tab-vat');
@@ -5969,6 +5910,7 @@ ${fields}
         const btnConverter = document.getElementById('tab-converter');
         const btnMosaic = document.getElementById('tab-mosaic');
         const btnEdu = document.getElementById('tab-edu');
+        const btnMask = document.getElementById('tab-mask');
 
         const setActive = (btn) => {
             if (!btn) return;
@@ -5986,7 +5928,7 @@ ${fields}
             btn.style.boxShadow = 'none';
         };
 
-        setInactive(btnVat); setInactive(btnTax); setInactive(btnLtc); setInactive(btnPayroll); setInactive(btnBudget); setInactive(btnYouth); setInactive(btnTarget); setInactive(btnCompressor); setInactive(btnPercent); setInactive(btnPdf); setInactive(btnConverter); setInactive(btnMosaic); setInactive(btnEdu);
+        setInactive(btnVat); setInactive(btnTax); setInactive(btnLtc); setInactive(btnPayroll); setInactive(btnBudget); setInactive(btnYouth); setInactive(btnTarget); setInactive(btnCompressor); setInactive(btnPercent); setInactive(btnPdf); setInactive(btnMask); setInactive(btnConverter); setInactive(btnMosaic); setInactive(btnEdu);
 
         if (tabName === 'vat') setActive(btnVat);
         else if (tabName === 'tax') setActive(btnTax);
@@ -5998,6 +5940,7 @@ ${fields}
         else if (tabName === 'compressor') setActive(btnCompressor);
         else if (tabName === 'percent') setActive(btnPercent);
         else if (tabName === 'pdf') setActive(btnPdf);
+        else if (tabName === 'mask') setActive(btnMask);
         else if (tabName === 'converter') setActive(btnConverter);
         else if (tabName === 'mosaic') setActive(btnMosaic);
         else if (tabName === 'edu') setActive(btnEdu);
@@ -6544,10 +6487,12 @@ ${fields}
         // ============================================
         // taxableIncome 기준 4대보험료 산출
         // ※ 일할 적용 시 taxableIncome = 일할급여 기준이므로 보험료도 비례 감소
-        const eePension = Math.floor(taxableIncome * 0.04583); // 국민연금 (~4.5%)
-        const eeHealth = Math.floor(taxableIncome * 0.03672);  // 건강보험 (~3.54%)
-        const eeEmp = Math.floor(taxableIncome * 0.00932);     // 고용보험 (~0.9%)
-        const eeCare = Math.floor(eeHealth * 0.12945);         // 장기요양 (건보료의 ~12.95%)
+        const ins = YEAR_BASE[baseYear()].ins;                 // 그해 근로자 부담률
+        const cut = (n) => Math.floor(n + 1e-6);               // 원 미만 버림 (소수 계산 오차로 1원 모자라지 않게)
+        const eePension = cut(taxableIncome * ins.pension);
+        const eeHealth = cut(taxableIncome * ins.health);
+        const eeEmp = cut(taxableIncome * ins.emp);
+        const eeCare = cut(eeHealth * ins.care);        // 장기요양은 건강보험료에 곱한다
         const eeIncTax = Math.floor(taxableIncome * 0.02591);  // 소득세
         const eeLocTax = Math.floor(eeIncTax * 0.1);           // 지방소득세 (소득세의 10%)
 
@@ -6568,7 +6513,7 @@ ${fields}
         // 📈 Update Percentages
         if (taxableIncome > 0) {
             const incRate = ((eeIncTax / taxableIncome) * 100).toFixed(1);
-            const careRate = ((eeCare / eeHealth) * 100).toFixed(1);
+            const careRate = (ins.care * 100).toFixed(2);
             if (document.getElementById('pr-rate-inc')) document.getElementById('pr-rate-inc').innerText = incRate + '%';
             if (document.getElementById('pr-rate-care')) document.getElementById('pr-rate-care').innerText = careRate + '%';
         }
