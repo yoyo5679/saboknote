@@ -2533,3 +2533,7 @@ html.dark-mode .nl-when { background: rgba(245, 158, 11, 0.1); border-color: rgb
 .contact-txt small { font-size:0.8rem; color:var(--text-6); }
 .contact-go { font-size:1.3rem; color:var(--text-6); }
 .contact-note { margin-top:16px; font-size:0.8rem; color:var(--text-6); line-height:1.6; }
+
+/* 핵심 지표 연도 전환 · 개인정보 가리기 바로가기 */
+.kpi-years { margin-bottom: 14px; }
+.ps-mask-link { display: inline-block; margin-top: 2px; color: #2563eb; font-weight: 700; text-decoration: underline; }

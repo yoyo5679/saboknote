@@ -550,7 +550,7 @@ PRIVACY = f"""<p>사복노트(사회복지사 비밀노트, 이하 "서비스")�
 <tr><td>이용 통계 (자동)</td><td>날짜별 기능 이용 횟수와 방문한 페이지, 유입 경로 분류(예: 인스타그램, 검색), 익명 계정 식별자</td><td>서비스 개선</td><td>수집일로부터 2년</td></tr>
 <tr><td>접속 기록 (자동)</td><td>IP 주소, 브라우저 정보, 접속 시각</td><td>보안, 오류 확인</td><td>호스팅·데이터베이스 업체의 보관 정책에 따름</td></tr>
 </table></div>
-<p>다음 정보는 서버로 보내지 않습니다. 감정 파쇄기에 적고 파쇄한 글은 이용자의 기기 안에서만 처리합니다. 사진 모자이크·사진 압축·PDF 압축·이미지 변환 도구는 파일을 기기 안에서 처리합니다. 자립 어드벤처 게임 기록은 이용자의 브라우저에만 저장합니다. 사회복지사 유형 테스트는 누가 했는지 알 수 없도록 결과 유형만 통계로 저장합니다.</p>
+<p>다음 정보는 서버로 보내지 않습니다. 감정 파쇄기에 적고 파쇄한 글은 이용자의 기기 안에서만 처리합니다. 개인정보 가리기에 붙여 넣은 글과 이름도 기기 안에서만 처리하고 저장하지 않습니다. 사진 모자이크·사진 압축·PDF 압축·이미지 변환 도구는 파일을 기기 안에서 처리합니다. 자립 어드벤처 게임 기록은 이용자의 브라우저에만 저장합니다. 사회복지사 유형 테스트는 누가 했는지 알 수 없도록 결과 유형만 통계로 저장합니다.</p>
 <p>'선배에게 털어놓기'에 적은 글은 위로 문장을 만들기 위해 AI 서비스(Google Gemini API)로 보내지며, 서비스는 그 원문을 저장하지 않습니다. 위 표의 세 가지(힘듦 정도, 주제 태그, 위로 한 줄)만 저장합니다.</p>
 <p>게시판, 프롬프트 빈칸, 문의 내용에 대상자의 실명·연락처 같은 개인정보를 쓰지 말아 주세요. 서비스는 민감정보를 수집하지 않으며, 만 14세 미만 아동의 개인정보를 알면서 수집하지 않습니다.</p>
 
@@ -670,7 +670,7 @@ def policy_pages():
 
 
 # ---------------------------------------------------------------- 사이트맵
-STATIC = ["/", "/about.html", "/tools/", "/tools/vat.html", "/tools/lecture-fee.html", "/tools/ltc-limit.html",
+STATIC = ["/", "/about.html", "/tools/", "/tools/vat.html", "/tools/lecture-fee.html", "/tools/ltc-limit.html", "/tools/privacy-mask.html",
           "/treasure.html"]
 GUIDES = ["notebooklm_2026_guide", "notebooklm_advanced1", "notebooklm_advanced2", "notebooklm_advanced3",
           "notebooklm_advanced4", "notebooklm_advanced5", "notebooklm_advanced6", "antigravity_guide",

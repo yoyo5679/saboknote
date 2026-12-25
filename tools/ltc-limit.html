@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2026 장기요양 등급별 한도액·본인부담금 계산기 — 재가급여 월 한도 | 사복노트</title>
-    <meta name="description" content="2026년 노인장기요양보험 등급별(1~5등급·인지지원등급) 재가급여 월 한도액 표와 본인부담금(일반 15%·감경 9%/6%·기초 0%) 자동 계산. 방문요양 시간별 수가표 포함. 무료·가입 없음.">
-    <meta name="keywords" content="장기요양 한도액, 2026 장기요양 수가, 재가급여 월 한도액, 장기요양 본인부담금, 방문요양 수가, 노인장기요양보험 등급, 인지지원등급 한도">
+    <title>2027 장기요양 등급별 한도액·본인부담금 계산기 — 재가급여 월 한도 | 사복노트</title>
+    <meta name="description" content="2027년(2026년 비교) 노인장기요양보험 등급별(1~5등급·인지지원등급) 재가급여 월 한도액 표와 본인부담금(일반 15%·감경 9%/6%·기초 0%) 자동 계산. 방문요양 시간별 수가표 포함. 무료·가입 없음.">
+    <meta name="keywords" content="장기요양 한도액, 2027 장기요양 수가, 2026 장기요양 수가, 재가급여 월 한도액, 장기요양 본인부담금, 방문요양 수가, 노인장기요양보험 등급, 인지지원등급 한도">
     <link rel="canonical" href="https://www.saboknote.com/tools/ltc-limit.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="2026 장기요양 등급별 한도액·본인부담금 계산기">
+    <meta property="og:title" content="2027 장기요양 등급별 한도액·본인부담금 계산기">
     <meta property="og:description" content="등급별 재가급여 월 한도액 표 + 본인부담금 자동 계산. 방문요양 수가표 포함.">
     <meta property="og:url" content="https://www.saboknote.com/tools/ltc-limit.html">
     <meta property="og:image" content="https://www.saboknote.com/og-image.png">
@@ -80,26 +80,32 @@
 <body>
     <div class="top">
         <div class="site"><a href="/">📔 사복노트</a> › 도구 › 장기요양 한도액</div>
-        <h1>🏥 2026 장기요양 등급별 한도액·본인부담금</h1>
+        <h1>🏥 2027·2026 장기요양 등급별 한도액·본인부담금</h1>
         <p>재가급여 월 한도액 표 + 본인부담금 자동 계산</p>
     </div>
 
     <main>
         <div class="card">
-            <h2>2026년 등급별 재가급여 월 한도액</h2>
+            <h2>등급별 재가급여 월 한도액</h2>
             <table>
-                <tr><th>등급</th><th>월 한도액</th></tr>
-                <tr><td>1등급</td><td>2,512,900원</td></tr>
-                <tr><td>2등급</td><td>2,331,200원</td></tr>
-                <tr><td>3등급</td><td>1,528,200원</td></tr>
-                <tr><td>4등급</td><td>1,409,700원</td></tr>
-                <tr><td>5등급</td><td>1,208,900원</td></tr>
-                <tr><td>인지지원등급</td><td>676,320원</td></tr>
+                <tr><th>등급</th><th>2027년</th><th>2026년</th></tr>
+                <tr><td>1등급</td><td><strong>2,891,400원</strong></td><td>2,512,900원</td></tr>
+                <tr><td>2등급</td><td><strong>2,682,300원</strong></td><td>2,331,200원</td></tr>
+                <tr><td>3등급</td><td><strong>1,586,300원</strong></td><td>1,528,200원</td></tr>
+                <tr><td>4등급</td><td><strong>1,462,000원</strong></td><td>1,409,700원</td></tr>
+                <tr><td>5등급</td><td><strong>1,254,900원</strong></td><td>1,208,900원</td></tr>
+                <tr><td>인지지원등급</td><td><strong>700,200원</strong></td><td>676,320원</td></tr>
             </table>
+            <p style="font-size:0.8rem; color:#64748b; margin-top:8px;">* 2027년 금액은 보건복지부 보도자료(2026. 10. 30. 장기요양위원회 의결) 기준이고, 2027년 1월 1일부터 써요.</p>
         </div>
 
         <div class="card">
             <h2>본인부담금 계산기 (한도액 전액 이용 기준)</h2>
+            <label for="sel-year">기준 연도</label>
+            <select id="sel-year" onchange="calc()">
+                <option value="2027">2027년</option>
+                <option value="2026">2026년</option>
+            </select>
             <label for="sel-grade">장기요양 등급</label>
             <select id="sel-grade" onchange="calc()">
                 <option value="1">1등급</option>
@@ -134,22 +140,26 @@
         </div>
 
         <div class="card">
-            <h2>방문요양 시간별 수가 (2026, 1회당)</h2>
+            <h2>방문요양 시간별 수가 (1회당)</h2>
             <table>
-                <tr><th>이용 시간</th><th>수가</th><th>이용 시간</th><th>수가</th></tr>
-                <tr><td>30분</td><td>17,450원</td><td>150분</td><td>50,640원</td></tr>
-                <tr><td>60분</td><td>25,320원</td><td>180분</td><td>57,020원</td></tr>
-                <tr><td>90분</td><td>34,120원</td><td>210분</td><td>63,530원</td></tr>
-                <tr><td>120분</td><td>43,430원</td><td>240분</td><td>70,080원</td></tr>
+                <tr><th>이용 시간</th><th>2027년</th><th>2026년</th></tr>
+                <tr><td>30분</td><td><strong>18,110원</strong></td><td>17,450원</td></tr>
+                <tr><td>60분</td><td><strong>26,280원</strong></td><td>25,320원</td></tr>
+                <tr><td>90분</td><td><strong>35,420원</strong></td><td>34,120원</td></tr>
+                <tr><td>120분</td><td><strong>45,080원</strong></td><td>43,430원</td></tr>
+                <tr><td>150분</td><td><strong>52,560원</strong></td><td>50,640원</td></tr>
+                <tr><td>180분</td><td><strong>59,190원</strong></td><td>57,020원</td></tr>
+                <tr><td>210분</td><td><strong>65,940원</strong></td><td>63,530원</td></tr>
+                <tr><td>240분</td><td><strong>72,740원</strong></td><td>70,080원</td></tr>
             </table>
             <p style="font-size:0.8rem; color:#64748b; margin-top:8px;">* 기관 가산율 적용 전 기본 수가 기준</p>
         </div>
 
         <div class="card desc">
-            <h2>계산 예시</h2>
+            <h2>계산 예시 (2027년 기준)</h2>
             <p>· 3등급, 일반(15%)이 한 달에 급여비용 <strong>1,200,000원</strong>을 쓰면 → 본인부담금 180,000원, 공단부담금 1,020,000원</p>
-            <p>· 방문요양 180분(57,020원)을 주 5일, 4주 동안(20회) 받으면 → 1,140,400원. 3등급 한도(1,528,200원) 안이라 본인부담 15%는 171,060원</p>
-            <p>· 3등급이 한 달에 <strong>1,700,000원</strong>을 쓰면 → 한도 1,528,200원까지는 15%(229,230원), 넘은 171,800원은 전액 본인 부담이라 합계 401,030원</p>
+            <p>· 방문요양 180분(59,190원)을 주 5일, 4주 동안(20회) 받으면 → 1,183,800원. 3등급 한도(1,586,300원) 안이라 본인부담 15%는 177,570원</p>
+            <p>· 3등급이 한 달에 <strong>1,700,000원</strong>을 쓰면 → 한도 1,586,300원까지는 15%(237,945원), 넘은 113,700원은 전액 본인 부담이라 합계 351,645원</p>
             <p>예시는 가산 전 기본 수가 기준이에요. 실제 금액은 기관 가산율과 이용 내역에 따라 달라져요.</p>
         </div>
 
@@ -181,11 +191,16 @@
     <footer>📔 <a href="/">사복노트</a> — 사회복지사를 위한 실무 도구 모음 · 가입 없이 무료<br>본 자료는 참고용이며, 최종 기준은 국민건강보험공단 고시를 확인하세요.<br><a href="/about.html">소개</a> · <a href="/prompts/">AI 프롬프트</a> · <a href="/guide/">실무 가이드</a> · <a href="/voca/">생존 단어장</a> · <a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
 
     <script>
-        var LIMITS = { 1: 2512900, 2: 2331200, 3: 1528200, 4: 1409700, 5: 1208900, 6: 676320 };
+        var LIMITS = {
+            2026: { 1: 2512900, 2: 2331200, 3: 1528200, 4: 1409700, 5: 1208900, 6: 676320 },
+            2027: { 1: 2891400, 2: 2682300, 3: 1586300, 4: 1462000, 5: 1254900, 6: 700200 }
+        };
+        // 한국 날짜로 올해 기준을 먼저 보여 준다
+        if (new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) < '2027') document.getElementById('sel-year').value = '2026';
         function calc() {
             var g = parseInt(document.getElementById('sel-grade').value);
             var r = parseFloat(document.getElementById('sel-rate').value);
-            var limit = LIMITS[g];
+            var limit = LIMITS[document.getElementById('sel-year').value][g];
             var copay = Math.floor(limit * r);
             document.getElementById('out-limit').innerText = limit.toLocaleString() + '원';
             document.getElementById('out-copay').innerText = copay.toLocaleString() + '원';
