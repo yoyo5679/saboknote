@@ -147,6 +147,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
   <button class="cat-chip active" data-cat="all" onclick="filterCat('all',this)">🗂️ 전체</button>
   <button class="cat-chip" data-cat="ai" onclick="filterCat('ai',this)">🤖 AI 활용 <span class="cnt">9</span></button>
   <button class="cat-chip" data-cat="tip" onclick="filterCat('tip',this)">💡 실무 꿀팁 <span class="cnt">5</span></button>
+  <button class="cat-chip" data-cat="files" onclick="filterCat('files',this)">📦 자료실 <span class="cnt">1</span></button>
   <button class="cat-chip" data-cat="care" onclick="filterCat('care',this)">🌿 마음 충전 <span class="cnt">준비중</span></button>
 </div>
 
@@ -317,6 +318,33 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 
 </div>
 
+<!-- ===== 자료실 (내려받는 프로그램) ===== -->
+<div class="cat-section" data-cat="files" id="files">
+  <div class="sec-head">
+    <h2>📦 자료실</h2>
+    <span class="sec-cnt">프로그램 1개</span>
+  </div>
+  <div class="sec-desc">내 PC에 받아서 쓰는 업무 도구를 모아두는 곳이에요.</div>
+
+  <div class="course">
+    <div class="course-thumb" style="background:linear-gradient(140deg,#0f2d6b 0%,#1e40af 50%,#2563eb 100%);">
+      <div class="ct-badges">
+        <span class="ct-badge new" id="remoteBadge">🔒 준비 중</span>
+        <span class="ct-badge rename">🖥️ 윈도우용</span>
+      </div>
+      <span class="ct-emoji">🎛️</span>
+      <div class="ct-title">서식 리모컨</div>
+      <div class="ct-sub">한글 옆에 띄워두고 버튼만 누르면<br>공문·보고서 모양이 착착 맞춰져요</div>
+      <div class="ct-meta">
+        <span>📮 공문·보고서</span><span>👆 버튼만 누르기</span><span>📎 우리 기관 양식</span>
+      </div>
+      <button class="ct-cta" id="remoteBtn" disabled style="background:#cbd5e1;color:#475569;cursor:not-allowed;box-shadow:none;">🔒 아직 잠겨 있어요</button>
+      <div class="ct-hint" id="remoteHint">꼼꼼히 점검하고 열게요</div>
+    </div>
+    <div class="note-old" style="margin:12px 14px 16px;">💡 기다리는 동안엔 <a href="/tools/doc-format.html" target="_blank" rel="noopener" style="color:var(--g);font-weight:700;">🪄 서식 버튼</a>을 써 보세요. 설치 없이 폰에서도 돼요.</div>
+  </div>
+</div>
+
 <!-- ===== 실무 꿀팁 ===== -->
 <div class="cat-section" data-cat="tip" style="display:none;">
   <div class="sec-head">
@@ -424,6 +452,17 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 
 
 <script>
+// 서식 리모컨 다운로드 잠금. 열 때: 파일을 /downloads/에 올리고 그 주소를 아래에 적는다.
+// 비어 있으면 잠김. 파일을 미리 올려 두면 주소로 받아지니, 열기 전에는 올리지 않는다.
+const REMOTE_FILE = '';
+if (REMOTE_FILE) {
+  const b = document.getElementById('remoteBtn');
+  b.disabled = false; b.removeAttribute('style'); b.textContent = '📥 프로그램 받기';
+  b.onclick = () => { const a = document.createElement('a'); a.href = REMOTE_FILE; a.download = ''; a.click(); };
+  document.getElementById('remoteBadge').textContent = '🎁 무료';
+  document.getElementById('remoteHint').textContent = '압축을 풀고 실행하면 끝 · 한글 프로그램이 있어야 해요';
+}
+
 function go(url){ window.open(url, '_blank'); }
 
 // 출시 알림: 앱 안(iframe)에서는 앱의 비밀편지 구독 창을, 이 페이지를 바로 열었을 때는 사복노트 구독 창으로
