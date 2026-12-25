@@ -688,7 +688,7 @@ NEWSLETTERS = [
      "hero": "/newsletter/001/hero.jpg?v=2"},
     # 발송하면 sent를 True로 바꾸고 다시 만든다 (메일 먼저, 사이트 공개는 그다음)
     {"no": "002", "title": "올해의 대상은 '최종_진짜최종.hwp'", "when": "2026년 12월", "sent": False,
-     "desc": "2026 사복 어워즈 · 답장 0통의 결과 발표 · 공문 줄 맞춰 주는 버튼과 은근히 틀리는 세 가지",
+     "desc": "2026 사복 어워즈 · 무료 결과보고서 키트 · 공문 줄 맞춰 주는 버튼과 은근히 틀리는 세 가지",
      "hero": "/newsletter/002/hero.jpg?v=2"},
 ]
 NEWSLETTERS = [n for n in NEWSLETTERS if n.get("sent", True)]
