@@ -5676,6 +5676,7 @@ ${fields}
             act: () => openAdminToolDirect(s.key),
         })),
     ];
+    const NEW_TOOLS = ['docfmt', 'adm-mask']; // 전체 도구 맨 위에 보일 새 도구 (최신 것이 앞)
     const FAV_KEY = 'sabok_fav_tools';
     // 비밀 프롬프트·행정/회계는 홈 상단 핵심 카드에 이미 있으므로 기본 즐겨찾기에서 제외
     const DEFAULT_FAVS = ['voca', 'eligibility', 'dashboard', 'support', 'newsletter', 'request'];
@@ -5737,9 +5738,11 @@ ${fields}
         };
         // 그룹 순서 유지하며 섹션 헤더와 함께 렌더
         const groups = [];
-        ALL_TOOLS.forEach(t => { const g = t.group || '도구'; if (!groups.includes(g)) groups.push(g); });
-        list.innerHTML = groups.map(g => {
-            const rows = ALL_TOOLS.filter(t => (t.group || '도구') === g).map(rowHtml).join('');
+        const fresh = NEW_TOOLS.map(id => ALL_TOOLS.find(t => t.id === id)).filter(Boolean);
+        const rest = ALL_TOOLS.filter(t => !NEW_TOOLS.includes(t.id));
+        rest.forEach(t => { const g = t.group || '도구'; if (!groups.includes(g)) groups.push(g); });
+        list.innerHTML = `<div class="at-group-title">🆕 새로 나온 도구</div>${fresh.map(rowHtml).join('')}` + groups.map(g => {
+            const rows = rest.filter(t => (t.group || '도구') === g).map(rowHtml).join('');
             return `<div class="at-group-title">${g}</div>${rows}`;
         }).join('');
     }

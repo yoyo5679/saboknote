@@ -2537,3 +2537,13 @@ html.dark-mode .nl-when { background: rgba(245, 158, 11, 0.1); border-color: rgb
 /* 핵심 지표 연도 전환 · 개인정보 가리기 바로가기 */
 .kpi-years { margin-bottom: 14px; }
 .ps-mask-link { display: inline-block; margin-top: 2px; color: #2563eb; font-weight: 700; text-decoration: underline; }
+
+/* 홈: 새로 나온 도구 */
+.new-sec { margin: 14px 13px 12px; }
+.new-label { display: block; margin: 0 2px 8px; font-size: 0.86rem; font-weight: 800; color: var(--text-2); }
+.new-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.new-card { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 10px; border: 1.5px solid #bfdbfe; border-radius: 14px; background: var(--surface, #fff); color: var(--text-2); text-decoration: none; }
+.new-card:active { transform: scale(0.98); }
+.new-ico { font-size: 1.4rem; flex: none; }
+.new-card b { display: block; font-size: 0.9rem; line-height: 1.35; }
+.new-card small { display: block; font-size: 0.74rem; color: var(--text-5); line-height: 1.4; }

@@ -56,7 +56,7 @@
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
 
-    <link rel="stylesheet" href="index.css?v=31">
+    <link rel="stylesheet" href="index.css?v=32">
     <link rel="stylesheet" as="style" crossorigin
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -94,6 +94,8 @@
             </p>
             <h2 style="font-size:1.2rem; font-weight:800; margin-top:20px; margin-bottom:8px;">바로 쓰는 웹 계산기</h2>
             <ul style="line-height:2; padding-left:20px;">
+                <li><a href="/tools/doc-format.html">서식 버튼 — 공문·보고서 모양 맞춰 한글 파일로 받기</a></li>
+                <li><a href="/tools/privacy-mask.html">개인정보 가리기 — AI에 넣기 전 이름·번호 가리기</a></li>
                 <li><a href="/tools/vat.html">부가세 계산기 — 공급가액·부가세 10% 역산</a></li>
                 <li><a href="/tools/lecture-fee.html">강사료 원천징수 계산기 — 3.3% 사업소득·8.8% 기타소득</a></li>
                 <li><a href="/tools/ltc-limit.html">2027·2026 장기요양 등급별 한도액·본인부담금 계산</a></li>
@@ -196,6 +198,15 @@
                         <div class="hero-v2-badge" onclick="showPWAInstallGuide()">📱 1초 만에 바탕화면에 꺼내기</div>
                     </div>
                 </div>
+
+                <!-- 새로 나온 도구: 최신 것이 맨 앞. 새 도구를 만들면 여기와 index.js의 NEW_TOOLS를 같이 바꾼다 -->
+                <section class="new-sec" aria-label="새로 나온 도구">
+                    <span class="new-label">🆕 새로 나왔어요</span>
+                    <div class="new-grid">
+                        <a class="new-card" href="/tools/doc-format.html" target="_blank" rel="noopener"><span class="new-ico">🪄</span><span><b>서식 버튼</b><small>누르면 공문 모양 착</small></span></a>
+                        <a class="new-card" href="/tools/privacy-mask.html" target="_blank" rel="noopener"><span class="new-ico">🙈</span><span><b>개인정보 가리기</b><small>AI에 넣기 전 한 번</small></span></a>
+                    </div>
+                </section>
 
                 <!-- ①-2 비밀편지 띠 배너 (구독한 기기에선 '지난 편지 보기'로 바뀜) -->
                 <a class="nl-strip" id="nl-strip" href="/#home/newsletter" onclick="return nlStripClick(event)">
@@ -1388,7 +1399,7 @@
 
             <!-- ===== TREASURE VIEW ===== -->
             <div id="view-treasure" class="view-content hidden" style="height: 100%; overflow: hidden;">
-                <iframe src="treasure.html?v=20261225"
+                <iframe src="treasure.html?v=20261225b"
                     style="width:100%; height:100%; border:none; display:block;"></iframe>
             </div>
         </main>
@@ -1439,7 +1450,7 @@
     </div><!-- /#app -->
 
     <script src="/mask.js?v=1" charset="utf-8"></script>
-    <script src="index.js?v=85" charset="utf-8"></script>
+    <script src="index.js?v=86" charset="utf-8"></script>
     <script>
         // PWA Service Worker Registration
         if ('serviceWorker' in navigator) {
