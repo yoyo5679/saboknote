@@ -686,7 +686,12 @@ NEWSLETTERS = [
     {"no": "001", "title": "계획서 시즌인데… 할 말이 작년이랑 똑같음", "when": "2026년 11월",
      "desc": "매년 같은 사업, 작년 계획서 문장을 올해 새 문장으로 바꾸는 법 · 한글 표 3초 변환 꿀팁 · 사복 밸런스게임",
      "hero": "/newsletter/001/hero.jpg?v=2"},
+    # 발송하면 sent를 True로 바꾸고 다시 만든다 (메일 먼저, 사이트 공개는 그다음)
+    {"no": "002", "title": "공문 내용 5분, 들여쓰기 30분", "when": "2026년 12월", "sent": False,
+     "desc": "버튼 하나로 공문 모양 맞추기 · 공문에서 은근히 틀리는 세 가지 · 사복 밸런스게임",
+     "hero": "/newsletter/002/hero.jpg"},
 ]
+NEWSLETTERS = [n for n in NEWSLETTERS if n.get("sent", True)]
 SUBSCRIBE_URL = "/#home/newsletter"
 
 
