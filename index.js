@@ -198,7 +198,7 @@ try {
 
     /* --- Newsletter Reader (비밀 편지) --- */
     // 출시 알림을 받는 상품 (보물창고 버튼이 source로 보냄) — 구독 기록에 남겨 상품별 수요를 센다
-    const NL_SOURCES = { kit_result_report: { name: '연말 결과보고서 키트', when: '11월' } };
+    const NL_SOURCES = {};   // 출시 알림을 받을 자료가 생기면 여기에 추가
     window.openNewsletterSubModal = function(source) {
         window._nlSource = (typeof source === 'string' && NL_SOURCES[source]) ? source : null;
         const kit = window._nlSource && NL_SOURCES[window._nlSource];

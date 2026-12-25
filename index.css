@@ -2543,6 +2543,8 @@ html.dark-mode .nl-when { background: rgba(245, 158, 11, 0.1); border-color: rgb
 .new-label { display: block; margin: 0 2px 8px; font-size: 0.86rem; font-weight: 800; color: var(--text-2); }
 .new-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .new-card { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 10px; border: 1.5px solid #bfdbfe; border-radius: 14px; background: var(--surface, #fff); color: var(--text-2); text-decoration: none; }
+.new-wide { grid-column: 1 / -1; background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.new-wide small { color: #0f766e; }
 .new-card:active { transform: scale(0.98); }
 .new-ico { font-size: 1.4rem; flex: none; }
 .new-card b { display: block; font-size: 0.9rem; line-height: 1.35; }

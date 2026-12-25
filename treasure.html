@@ -145,7 +145,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 <!-- 카테고리 -->
 <div class="cat-nav" id="catNav">
   <button class="cat-chip active" data-cat="all" onclick="filterCat('all',this)">🗂️ 전체</button>
-  <button class="cat-chip" data-cat="files" onclick="filterCat('files',this)">📦 자료실 <span class="cnt">1</span></button>
+  <button class="cat-chip" data-cat="files" onclick="filterCat('files',this)">📦 자료실 <span class="cnt">2</span></button>
   <button class="cat-chip" data-cat="ai" onclick="filterCat('ai',this)">🤖 AI 활용 <span class="cnt">9</span></button>
   <button class="cat-chip" data-cat="tip" onclick="filterCat('tip',this)">💡 실무 꿀팁 <span class="cnt">5</span></button>
   <button class="cat-chip" data-cat="care" onclick="filterCat('care',this)">🌿 마음 충전 <span class="cnt">준비중</span></button>
@@ -155,9 +155,38 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 <div class="cat-section" data-cat="files" id="files">
   <div class="sec-head">
     <h2>📦 자료실</h2>
-    <span class="sec-cnt">프로그램 1개</span>
+    <span class="sec-cnt">자료 2개</span>
   </div>
-  <div class="sec-desc">내 PC에 받아서 쓰는 업무 도구를 모아두는 곳이에요.</div>
+  <div class="sec-desc">내려받아서 바로 쓰는 서식과 도구를 모아두는 곳이에요.</div>
+
+  <div class="course">
+    <div class="course-thumb" style="background:linear-gradient(140deg,#064e3b 0%,#0c726c 50%,#10b981 100%);">
+      <div class="ct-badges">
+        <span class="ct-badge new">🆕 새로 나옴</span>
+        <span class="ct-badge free">무료</span>
+      </div>
+      <span class="ct-emoji">📋</span>
+      <div class="ct-title">연말 결과보고서 키트</div>
+      <div class="ct-sub">빈 화면 앞에서 한숨 쉬는 시간, 이걸로 줄여요<br>숫자 넣고, 문장 고르고, 확인하면 끝</div>
+      <div class="ct-meta">
+        <span>📄 한글·워드</span><span>📊 자동계산 엑셀</span><span>✍️ 문장 30개</span>
+      </div>
+      <a class="ct-cta" href="/downloads/saboknote-result-report-kit.zip" download="saboknote-result-report-kit.zip" style="text-decoration:none;">📥 무료로 받기 <span class="arw">→</span></a>
+      <div class="ct-hint">가입 없이 바로 · 압축을 풀고 '먼저_읽어주세요'부터 보세요</div>
+    </div>
+    <button class="cur-toggle" onclick="toggleCur(this)" aria-expanded="false">
+      <span>📚 뭐가 들었는지 보기</span>
+      <span class="ct-count">파일 9종</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="curriculum" hidden>
+      <div class="lesson" style="cursor:default;"><div class="lesson-no">📄</div><div class="lesson-body"><div class="lesson-title">빈 서식 2종</div><div class="lesson-sub">프로그램형, 사례관리형 · 칸마다 쓰는 법 안내</div></div></div>
+      <div class="lesson" style="cursor:default;"><div class="lesson-no">👀</div><div class="lesson-body"><div class="lesson-title">작성 예시 2종</div><div class="lesson-sub">처음부터 끝까지 채운 결과보고서 (모두 만든 사례)</div></div></div>
+      <div class="lesson" style="cursor:default;"><div class="lesson-no">✍️</div><div class="lesson-body"><div class="lesson-title">미달 사유 문장 30</div><div class="lesson-sub">이유 → 그때 한 일 → 다음에 바꿀 점</div></div></div>
+      <div class="lesson" style="cursor:default;"><div class="lesson-no">📊</div><div class="lesson-body"><div class="lesson-title">자동계산 엑셀 2종</div><div class="lesson-sub">달성률·집행률, 만족도·사전사후 평균과 보고서 문장</div></div></div>
+      <div class="lesson" style="cursor:default;"><div class="lesson-no">✅</div><div class="lesson-body"><div class="lesson-title">만족도 설문지, 제출 전 점검표</div><div class="lesson-sub">설문 답은 엑셀에 옮기면 평균이 나와요</div></div></div>
+      </div>
+  </div>
 
   <div class="course">
     <div class="course-thumb" style="background:linear-gradient(140deg,#0f2d6b 0%,#1e40af 50%,#2563eb 100%);">
@@ -491,6 +520,8 @@ function toggleCur(btn){
   if(closed){ cur.removeAttribute('hidden'); btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
   else { cur.setAttribute('hidden',''); btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
 }
+
+if (location.hash === '#files') document.addEventListener('DOMContentLoaded', () => document.querySelector('.cat-chip[data-cat="files"]').click());
 
 function filterCat(cat, btn){
   document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
