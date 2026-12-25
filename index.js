@@ -3432,7 +3432,7 @@ ${fields}
             ${PS_FORM_PROMPTS.includes(type) ? `
             <div class="ps-doc" id="ps-doc">
                 <div class="ps-doc-h">📥 AI 답을 문서 파일로 받기</div>
-                <p class="ps-note">AI가 쓴 답을 채팅의 복사 버튼으로 복사해 아래에 붙여 넣으세요. 탭으로 나뉜 줄은 표로 바뀌고, '----- 참고 -----' 아래는 문서에서 빠져요.</p>
+                <p class="ps-note">AI가 쓴 답을 채팅의 복사 버튼으로 복사해 아래에 붙여 넣으세요. 탭으로 나뉜 줄은 표로 바뀌고, '----- 참고 -----' 아래는 문서에서 빠져요. 공문 기호까지 맞추거나 우리 기관 양식에 넣으려면 <a class="ps-mask-link" href="/tools/doc-format.html" target="_blank" rel="noopener">🪄 서식 버튼</a>을 써 보세요.</p>
                 <textarea id="ps-answer" class="calc-input ps-answer" rows="5" placeholder="여기에 AI 답 붙여 넣기"></textarea>
                 <div class="ps-doc-row">
                     <button class="btn-primary" onclick="psDownloadDoc('${type}','hwpx')">📄 한글 파일</button>
@@ -5658,6 +5658,7 @@ ${fields}
         { id: 'prompter', group: '주요 도구', icon: '🪄', name: '비밀 프롬프트', desc: '사례기록·보고서 AI 주문', tint: '#eff6ff', act: () => document.getElementById('open-ai-prompter').click() },
         { id: 'admin', group: '주요 도구', icon: '💸', name: '행정/회계 마스터', desc: '계산기·도구 13가지 + 의무교육 체크', tint: '#ecfdf5', act: () => document.getElementById('open-admin-calc').click() },
         { id: 'voca', group: '주요 도구', icon: '📖', name: '생존 단어장', desc: '초보 복지사 용어 사전', tint: '#fffbeb', act: () => document.getElementById('open-voca-dict').click() },
+        { id: 'docfmt', group: '주요 도구', icon: '🪄', name: '서식 버튼', desc: '공문·보고서 모양 맞춰 한글로', tint: '#eff6ff', act: () => window.open('/tools/doc-format.html', '_blank') },
         { id: 'eligibility', group: '주요 도구', icon: '💰', name: '수급판정 계산', desc: '기초수급·차상위 기준', tint: '#fef2f2', act: () => document.getElementById('calc-eligibility').click() },
         { id: 'dashboard', group: '주요 도구', icon: '📊', name: '핵심 지표', desc: '중위소득·수가 + 사업 근거 통계', tint: '#f1f5f9', act: () => document.getElementById('open-dashboard').click() },
         { id: 'newsletter', group: '주요 도구', icon: '💌', name: '비밀 편지', desc: '구독하고 서류 꿀팁 받기', tint: '#eff6ff', act: () => document.getElementById('open-newsletter-read').click() },

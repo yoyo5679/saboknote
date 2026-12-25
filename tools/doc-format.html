@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서식 버튼 — 공문·보고서 모양 자동 맞춤, 한글 파일로 받기 | 사복노트</title>
+    <meta name="description" content="막 쓴 글이나 AI 답을 붙여 넣고 버튼만 누르면 공문·보고서·회의록 모양으로 맞춰 한글 파일(hwpx)로 받아요. 우리 기관 양식도 올릴 수 있어요. 무료, 가입 없음.">
+    <link rel="canonical" href="https://www.saboknote.com/tools/doc-format.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🪄 서식 버튼 — 누르면 공문 모양으로 착">
+    <meta property="og:description" content="막 쓴 글이나 AI 답을 붙여 넣고 버튼만 누르면 공문·보고서·회의록 모양으로 맞춰 한글 파일(hwpx)로 받아요. 우리 기관 양식도 올릴 수 있어요. 무료, 가입 없음.">
+    <meta property="og:url" content="https://www.saboknote.com/tools/doc-format.html">
+    <meta property="og:image" content="https://www.saboknote.com/og-image.png">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪄</text></svg>">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "기관 공문 양식도 쓸 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 쓰던 양식이나 예전 공문을 hwpx 파일로 올리면 로고, 표, 글꼴은 두고 고른 자리에 본문만 바꿔 넣어요. hwp 파일은 한글에서 연 뒤 [다른 이름으로 저장]에서 파일 형식을 hwpx로 골라 주세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "올린 양식이나 글이 저장되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 글과 양식은 지금 쓰는 기기 안에서만 처리하고 서버로 보내지 않아요. 화면을 닫으면 사라져요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "바로 결재 올려도 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "한글에서 한 번 열어 확인해 주세요. 기관마다 여백과 글꼴, 결재란이 달라서 마지막 손질이 필요할 수 있어요."
+      }
+    }
+  ]
+}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; }
+        .top { background: linear-gradient(125deg, #0f2d6b 0%, #1e4eb5 45%, #3b7ef8 100%); color: #fff; padding: 28px 20px 32px; }
+        .top .site { font-size: 0.82rem; opacity: 0.85; margin-bottom: 10px; }
+        .top .site a { color: #fff; text-decoration: none; font-weight: 700; }
+        .top h1 { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; }
+        .top p { font-size: 0.9rem; opacity: 0.9; margin-top: 6px; }
+        main { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 6px; }
+        input[type=number] { width: 100%; padding: 13px 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1.05rem; font-family: inherit; }
+        input[type=number]:focus { outline: none; border-color: #2563eb; }
+        .rows { margin-top: 14px; display: flex; gap: 10px; }
+        .cell { flex: 1; background: #f1f5f9; border-radius: 12px; padding: 12px 14px; }
+        .cell .k { font-size: 0.76rem; color: #64748b; margin-bottom: 2px; }
+        .cell .v { font-size: 1.1rem; font-weight: 800; }
+        h3 { font-size: 0.98rem; font-weight: 800; margin: 18px 0 8px; }
+        .faq p, .desc p { font-size: 0.9rem; color: #475569; margin-bottom: 10px; }
+        .links a { display: inline-block; background: #eef2ff; color: #4338ca; border-radius: 20px; padding: 8px 14px; font-size: 0.85rem; font-weight: 700; text-decoration: none; margin: 0 6px 8px 0; }
+        .cta { display: block; text-align: center; background: linear-gradient(135deg, #2563eb, #4338ca); color: #fff; border-radius: 14px; padding: 15px; font-size: 0.95rem; font-weight: 800; text-decoration: none; margin-top: 6px; }
+        footer { text-align: center; font-size: 0.78rem; color: #94a3b8; padding: 0 16px 40px; }
+        footer a { color: #64748b; }
+        .seg { display: flex; gap: 6px; margin-bottom: 14px; }
+        .seg button, .fbtn { flex: 1; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 12px; padding: 12px 6px; font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+        .seg button.on, .fbtn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+        textarea, input[type=text] { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 1rem; line-height: 1.6; background: #fff; color: #0f172a; }
+        textarea:focus, input[type=text]:focus { outline: none; border-color: #2563eb; }
+        .hint { font-size: 0.84rem; color: #475569; margin-top: 8px; }
+        .lnk { border: 0; background: none; color: #2563eb; font: inherit; font-size: 0.88rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 6px 0; }
+        .paper { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 22px 14px; box-shadow: 0 4px 16px rgba(15,23,42,0.08); font-family: 'Nanum Myeongjo', 'AppleMyungjo', Batang, serif; font-size: 0.96rem; line-height: 1.7; min-height: 120px; }
+        .ln { display: flex; width: 100%; text-align: left; border: 0; background: none; font: inherit; color: #0f172a; border-radius: 6px; padding: 3px 4px; cursor: pointer; }
+        .ln .p { white-space: pre; flex: none; }
+        .ln .t { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .ln:hover { background: #f1f5f9; }
+        .ln.sel { background: #dbeafe; box-shadow: inset 0 0 0 1.5px #2563eb; }
+        .ln.title { justify-content: center; font-size: 1.2rem; font-weight: 800; }
+        .ln.title .t { text-align: center; flex: 0 1 auto; }
+        .ln table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        .ln td { border: 1px solid #334155; padding: 4px 6px; }
+        .ln tr:first-child td { font-weight: 800; text-align: center; }
+        .gap { height: 1.2em; }
+        .bar { position: sticky; bottom: 8px; margin-top: 12px; background: #0f172a; border-radius: 16px; padding: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.3); }
+        .bar .r { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .bar .r + .r { margin-top: 6px; }
+        .bar button { border: 0; border-radius: 10px; background: #334155; color: #fff; padding: 11px 2px; font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+        .bar button.mk { background: #2563eb; }
+        .bar p { color: #cbd5e1; font-size: 0.8rem; text-align: center; margin-bottom: 8px; }
+        .go { width: 100%; border: 0; border-radius: 14px; padding: 16px; background: #2563eb; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; margin-top: 10px; }
+        .go.sub { background: #eef2ff; color: #3730a3; font-size: 0.95rem; padding: 13px; }
+        .go:disabled { opacity: 0.45; }
+        .chk { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 700; color: #334155; }
+        .chk input { width: 20px; height: 20px; accent-color: #2563eb; }
+        .drop { display: block; border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 14px; padding: 18px; text-align: center; color: #1d4ed8; font-weight: 800; cursor: pointer; margin: 0; }
+        .form { max-height: 340px; overflow: auto; border: 1px solid #cbd5e1; border-radius: 10px; margin-top: 10px; background: #fff; }
+        .form button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f5f9; background: none; font: inherit; font-size: 0.88rem; color: #334155; padding: 7px 10px; cursor: pointer; overflow-wrap: anywhere; }
+        .form button.cell { padding-left: 24px; }
+        .form button.in { background: #fef3c7; color: #92400e; font-weight: 700; }
+        .form button.empty { color: #94a3b8; }
+        .msg { margin-top: 10px; font-size: 0.88rem; border-radius: 12px; padding: 10px 12px; background: #fff7ed; color: #9a3412; }
+        .msg.ok { background: #ecfdf5; color: #065f46; }
+        [hidden] { display: none !important; }
+    </style>
+    <meta name="google-adsense-account" content="ca-pub-4943960812497979">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4943960812497979"
+        crossorigin="anonymous"></script>
+    <script defer src="/track.js?v=1"></script>
+</head>
+
+<body>
+    <div class="top">
+        <div class="site"><a href="/">📔 사복노트</a> › <a href="/tools/">도구</a> › 서식 버튼</div>
+        <h1>🪄 서식 버튼</h1>
+        <p>대충 쓴 글, 버튼 누르면 공문 모양으로 착!</p>
+    </div>
+
+    <main>
+        <div class="card">
+            <h2>① 글을 붙여 넣어요</h2>
+            <div class="seg" id="modes">
+                <button type="button" data-m="letter" class="on">📮 공문</button>
+                <button type="button" data-m="report">📊 보고서</button>
+                <button type="button" data-m="minutes">🗣️ 회의록</button>
+            </div>
+            <textarea id="src" rows="8" autocomplete="off" aria-label="원래 글" placeholder="막 쓴 글이나 AI 답을 여기에 붙여 넣기"></textarea>
+            <button type="button" class="lnk" id="sample">✨ 예시 넣어 보기</button>
+            <div id="head">
+                <label for="to" style="margin-top:8px;">받는 곳 (수신)</label>
+                <input type="text" id="to" placeholder="예: 행복종합사회복지관장">
+                <label for="ttl" style="margin-top:12px;">제목</label>
+                <input type="text" id="ttl" placeholder="예: 어르신 나들이 협조 요청">
+            </div>
+            <label class="chk"><input type="checkbox" id="dates" checked> 날짜·시간도 공문 표기로 (2026. 12. 25. / 14:00)</label>
+        </div>
+
+        <div class="card">
+            <h2>② 모양을 확인하고, 고칠 줄만 눌러요</h2>
+            <div class="paper" id="paper"></div>
+            <div class="msg" id="days" hidden></div>
+            <div class="bar" id="bar" hidden>
+                <p id="barmsg"></p>
+                <div class="r" id="marks"></div>
+                <div class="r">
+                    <button type="button" data-do="title">제목</button>
+                    <button type="button" data-do="body">기호 빼기</button>
+                    <button type="button" data-do="note">※ 참고</button>
+                    <button type="button" data-do="attach">붙임</button>
+                </div>
+                <div class="r" style="grid-template-columns:repeat(3,1fr);">
+                    <button type="button" data-do="edit">✏️ 글 고치기</button>
+                    <button type="button" data-do="del">줄 지우기</button>
+                    <button type="button" data-do="undo">↩ 되돌리기</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>③ 우리 기관 양식에 넣기 (선택)</h2>
+            <label class="drop" for="file">📎 양식 파일 올리기 (hwpx)</label>
+            <input type="file" id="file" accept=".hwpx,.hwp" hidden>
+            <p class="hint">빈 양식도, 예전에 보낸 공문도 괜찮아요. hwp 파일은 한글에서 [다른 이름으로 저장] → hwpx로 바꿔서 올려 주세요.</p>
+            <div class="msg" id="fmsg" hidden></div>
+            <div id="fbox" hidden>
+                <p class="hint"><b>노란 줄 자리에 본문이 들어가요.</b> 다르면 첫 줄을 누르고, 이어서 끝 줄을 눌러 주세요. 노란 줄에 있던 글은 지워져요.</p>
+                <div class="form" id="form"></div>
+                <button type="button" class="lnk" id="nofrm">양식 빼기</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>④ 받아 가요</h2>
+            <button type="button" class="go" id="down" disabled>📄 한글 파일로 받기</button>
+            <button type="button" class="go sub" id="copy" disabled>📋 글만 복사하기</button>
+            <div class="msg" id="dmsg" hidden></div>
+            <p class="hint">한글 2014 이상에서 열려요. 글과 양식은 내 기기 안에서만 처리하고 저장하지 않아요.</p>
+        </div>
+
+        <div class="card links">
+            <h2>같이 쓰면 좋아요</h2>
+            <a href="/prompts/official_doc.html">📝 공문 프롬프트</a>
+            <a href="/guide/official-letter.html">📮 공문 작성 규칙</a>
+            <a href="/tools/privacy-mask.html">🙈 개인정보 가리기</a>
+            <a href="/tools/">🛠️ 전체 도구</a>
+        </div>
+
+        <div class="card faq">
+            <h2>자주 묻는 질문</h2>
+            <h3>Q. 기관 공문 양식도 쓸 수 있나요?</h3>
+            <p>네. 쓰던 양식이나 예전 공문을 hwpx 파일로 올리면 로고, 표, 글꼴은 두고 고른 자리에 본문만 바꿔 넣어요. hwp 파일은 한글에서 연 뒤 [다른 이름으로 저장]에서 파일 형식을 hwpx로 골라 주세요.</p>
+            <h3>Q. 올린 양식이나 글이 저장되나요?</h3>
+            <p>아니요. 글과 양식은 지금 쓰는 기기 안에서만 처리하고 서버로 보내지 않아요. 화면을 닫으면 사라져요.</p>
+            <h3>Q. 바로 결재 올려도 되나요?</h3>
+            <p>한글에서 한 번 열어 확인해 주세요. 기관마다 여백과 글꼴, 결재란이 달라서 마지막 손질이 필요할 수 있어요.</p>
+        </div>
+    </main>
+
+    <footer>📔 <a href="/">사복노트</a> — 사회복지사를 위한 실무 도구 모음 · 가입 없이 무료<br><a href="/about.html">소개</a> · <a href="/prompts/">AI 프롬프트</a> · <a href="/guide/">실무 가이드</a> · <a href="/voca/">생존 단어장</a> · <a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+
+    <script src="/docfmt.js?v=1" charset="utf-8"></script>
+    <script>
+    (function () {
+        var F = window.SabokFmt, $ = function (id) { return document.getElementById(id); };
+        var mode = 'letter', doc = { lines: [] }, sel = [], past = [], form = null, formBuf = null, pick = false;
+        var LIB = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        var SAMPLE = {
+            letter: '수신: 행복종합사회복지관장\n제목: 어르신 겨울 나들이 협조 요청\n1. 귀 기관의 협조에 늘 감사드립니다.\n2. 어르신 겨울 나들이를 아래와 같이 진행하니 차량 지원을 부탁드립니다.\n- 일시: 2027년 1월 15일(금) 오후 1시~4시 30분\n- 장소: 시민공원 온실\n- 인원: 어르신 20명, 직원 3명\n3. 가능 여부를 2027-01-08까지 알려 주시기 바랍니다.\n붙임 1. 계획서 1부.\n2. 참여자 명단 1부.',
+            report: '겨울 나들이 결과 보고\n## 추진 배경\n- 겨울철 바깥 활동이 줄어든 어르신의 기분 전환\n## 추진 결과\n- 참여 인원 20명\n  - 처음 참여한 어르신 6명\n- 만족도\n| 구분 | 목표 | 실적 |\n| 참여 | 18명 | 20명 |\n| 만족도 | 80% | 91% |\n## 앞으로 할 일\n- 봄 나들이 장소 미리 알아보기',
+            minutes: '1월 직원회의\n1. 참석\n- 관장 외 8명\n2. 정한 일\n- 봄 나들이 장소는 1월 20일까지 후보 3곳 조사\n  - 담당: 김OO\n3. 다음 회의\n- 2월 2일 오전 10시'
+        };
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function say(id, text, ok) { var e = $(id); e.hidden = !text; e.textContent = text || ''; e.className = 'msg' + (ok ? ' ok' : ''); }
+        function rows() { return F.layout(doc, mode, { dates: $('dates').checked, end: true }); }
+        function head() { if (mode !== 'letter') return null; var f = $('dates').checked ? F.dates : function (x) { return x; }; return { to: $('to').value.trim(), title: f($('ttl').value.trim()) }; }
+
+        function draw() {
+            var rs = rows();
+            $('paper').innerHTML = rs.length ? rs.map(function (r) {
+                var in_ = r.type === 'table' ? '<table>' + r.rows.map(function (c) { return '<tr>' + c.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<span class="p">' + esc(r.pre) + '</span><span class="t">' + esc(r.text) + '</span>';
+                return (r.first ? '<div class="gap"></div>' : '') + '<button type="button" class="ln ' + r.type + (sel.indexOf(r.src) >= 0 ? ' sel' : '') + '" data-i="' + r.src + '">' + in_ + '</button>';
+            }).join('') : '<p style="color:#94a3b8;">글을 붙여 넣으면 여기에 바로 보여요.</p>';
+            $('down').disabled = $('copy').disabled = !rs.length;
+            $('bar').hidden = !sel.length && !past.length;
+            $('barmsg').textContent = sel.length ? sel.length + '줄 골랐어요. 바꿀 모양을 누르세요' : '고칠 줄을 누르세요 (여러 줄도 돼요)';
+            $('marks').innerHTML = F.MODES[mode].marks.map(function (m, i) { return '<button type="button" class="mk" data-do="item" data-l="' + (i + 1) + '">' + m + '</button>'; }).join('');
+            var bad = F.wrongDays(rs.map(function (r) { return r.type === 'table' ? r.rows.join(' ') : r.text; }).join('\n'));
+            say('days', bad.length ? '📅 요일을 확인해 주세요. ' + bad.join(', ') : '');
+            say('dmsg', '');
+        }
+        function read() {
+            doc = F.parse($('src').value, mode); sel = []; past = [];
+            if (doc.to) $('to').value = doc.to;
+            if (doc.title) $('ttl').value = doc.title;
+            draw();
+        }
+        function keep() { past.push(JSON.stringify(doc.lines)); if (past.length > 50) past.shift(); }
+        function setMode(m) {
+            mode = m;
+            Array.prototype.forEach.call($('modes').children, function (b) { b.classList.toggle('on', b.dataset.m === m); });
+            $('head').hidden = m !== 'letter';
+        }
+        $('modes').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (past.length && !confirm('바꾸면 줄마다 고친 모양이 처음으로 돌아가요. 바꿀까요?')) return; setMode(b.dataset.m); read(); };
+        $('src').oninput = read;
+        $('dates').onchange = draw;
+        $('sample').onclick = function () { if ($('src').value.trim() && !confirm('적은 글을 지우고 예시를 넣을까요?')) return; $('src').value = SAMPLE[mode]; read(); };
+        $('paper').onclick = function (e) {
+            var b = e.target.closest('.ln'); if (!b) return; var i = +b.dataset.i; if (i < 0) return;
+            var at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else sel.push(i);
+            draw();
+        };
+        $('bar').onclick = function (e) {
+            var b = e.target.closest('button'); if (!b) return; var act = b.dataset.do;
+            if (act === 'undo') { if (past.length) { doc.lines = JSON.parse(past.pop()); sel = []; draw(); } return; }
+            var ids = sel.filter(function (i) { return doc.lines[i] && (act === 'del' || doc.lines[i].type !== 'table'); }).sort(function (a, c) { return a - c; });
+            if (!ids.length) return;
+            if (act === 'edit') {
+                var i = ids[0], t = prompt('이 줄의 글을 고쳐 주세요', doc.lines[i].text);
+                if (t === null || !t.trim()) return;
+                keep(); doc.lines[i].text = t.trim(); draw(); return;
+            }
+            keep();
+            if (act === 'del') { doc.lines = doc.lines.filter(function (l, i) { return ids.indexOf(i) < 0; }); sel = []; draw(); return; }
+            ids.forEach(function (i) {
+                var l = doc.lines[i], up = l.level || 1;
+                if (act === 'note') for (var j = i - 1; j >= 0; j--) if (doc.lines[j].type === 'item') { up = doc.lines[j].level; break; }
+                doc.lines[i] = { type: act, text: l.text, level: act === 'item' ? +b.dataset.l : up };
+            });
+            draw();
+        };
+
+        var libP = null;
+        function lib() {
+            if (window.JSZip) return Promise.resolve();
+            return libP || (libP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = function () { libP = null; no(new Error('인터넷 연결을 확인하고 다시 눌러 주세요.')); }; document.head.appendChild(s); }));
+        }
+        function drawForm() {
+            var on = F.range(form), blank = 0;
+            $('form').innerHTML = form.items.map(function (x, i) {
+                var isIn = on.some(function (p) { return p === x.p || p.contains(x.p); });
+                blank = x.text || x.obj ? 0 : blank + 1;
+                if (x.skip || (blank > 3 && !isIn)) return '';
+                return '<button type="button" data-i="' + i + '" class="' + (isIn ? 'in ' : '') + (x.cell ? 'cell ' : '') + (x.text || x.obj ? '' : 'empty') + '">' + (x.text ? esc(x.text.slice(0, 90)) : x.obj ? '[표·그림]' : '(빈 줄)') + '</button>';
+            }).join('');
+        }
+        $('file').onchange = async function () {
+            var f = this.files[0]; this.value = ''; if (!f) return;
+            say('fmsg', '양식을 읽는 중...', true);
+            try {
+                if (f.size > 20 * 1024 * 1024) throw new Error('20MB보다 작은 파일을 올려 주세요.');
+                await lib(); var buf = await f.arrayBuffer();
+                form = await F.openForm(buf); formBuf = buf; pick = false;
+                $('fbox').hidden = false; drawForm();
+                say('fmsg', form.a < 0 ? '본문이 들어갈 줄을 못 찾았어요. 아래에서 눌러 주세요.' : '✅ ' + f.name + ' 양식을 읽었어요.', form.a >= 0);
+                var y = $('form').querySelector('.in'); if (y) $('form').scrollTop = y.offsetTop - $('form').offsetTop - 60;
+            } catch (e) { form = formBuf = null; $('fbox').hidden = true; say('fmsg', e.message); }
+        };
+        $('form').onclick = function (e) {
+            var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i;
+            if (pick && i >= form.a && form.items[i].p.parentNode === form.items[form.a].p.parentNode) { form.b = i; pick = false; } else { form.a = form.b = i; pick = true; }
+            drawForm();
+        };
+        $('nofrm').onclick = function () { form = formBuf = null; $('fbox').hidden = true; say('fmsg', ''); };
+
+        $('down').onclick = async function () {
+            var btn = this; btn.disabled = true; say('dmsg', '파일 만드는 중...', true);
+            try {
+                await lib();
+                var h = head(), out = await F.build(rows(), mode, h, form && { buf: formBuf, a: form.a, b: form.b });
+                var d = new Date(), a = document.createElement('a');
+                a.href = URL.createObjectURL(out.blob);
+                a.download = ((h && h.title) || F.MODES[mode].name).replace(/[\\/:*?"<>|\n.]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) + '_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.hwpx';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+                var miss = form && h ? [h.to && !out.filled.to ? '수신' : '', h.title && !out.filled.title ? '제목' : ''].filter(Boolean) : [];
+                say('dmsg', miss.length ? '✅ 받았어요. 양식에서 ' + miss.join('·') + ' 칸을 못 찾아서 그 부분은 직접 적어 주세요.' : '✅ 한글 파일을 받았어요. 열어서 한 번만 확인해 주세요.', !miss.length);
+            } catch (e) { say('dmsg', '⚠️ ' + (e.message || '파일을 만들지 못했어요.')); }
+            btn.disabled = false;
+        };
+        $('copy').onclick = function () {
+            var t = F.toText(rows(), head()), ok = function () { say('dmsg', '✅ 복사했어요. 한글에 붙여 넣으세요.', true); };
+            var old = function () { var x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(x); x.select(); var y = document.execCommand('copy'); x.remove(); if (y) ok(); else say('dmsg', '복사하지 못했어요. 한글 파일로 받아 주세요.'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
+        };
+        setMode('letter'); draw();
+    })();
+    </script>
+</body>
+
+</html>
