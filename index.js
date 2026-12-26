@@ -5658,6 +5658,7 @@ ${fields}
         { id: 'prompter', group: '주요 도구', icon: '🪄', name: '비밀 프롬프트', desc: '사례기록·보고서 AI 주문', tint: '#eff6ff', act: () => document.getElementById('open-ai-prompter').click() },
         { id: 'admin', group: '주요 도구', icon: '💸', name: '행정/회계 마스터', desc: '계산기·도구 13가지 + 의무교육 체크', tint: '#ecfdf5', act: () => document.getElementById('open-admin-calc').click() },
         { id: 'voca', group: '주요 도구', icon: '📖', name: '생존 단어장', desc: '초보 복지사 용어 사전', tint: '#fffbeb', act: () => document.getElementById('open-voca-dict').click() },
+        { id: 'report', group: '주요 도구', icon: '📋', name: '결과보고서 자동 작성', desc: '한 번 쓰면 끝까지 채워져요', tint: '#ecfdf5', act: () => window.open('/tools/report.html', '_blank') },
         { id: 'docfmt', group: '주요 도구', icon: '🪄', name: '서식 버튼', desc: '공문·보고서 모양 맞춰 한글로', tint: '#eff6ff', act: () => window.open('/tools/doc-format.html', '_blank') },
         { id: 'eligibility', group: '주요 도구', icon: '💰', name: '수급판정 계산', desc: '기초수급·차상위 기준', tint: '#fef2f2', act: () => document.getElementById('calc-eligibility').click() },
         { id: 'dashboard', group: '주요 도구', icon: '📊', name: '핵심 지표', desc: '중위소득·수가 + 사업 근거 통계', tint: '#f1f5f9', act: () => document.getElementById('open-dashboard').click() },
@@ -5676,7 +5677,7 @@ ${fields}
             act: () => openAdminToolDirect(s.key),
         })),
     ];
-    const NEW_TOOLS = ['docfmt', 'adm-mask']; // 전체 도구 맨 위에 보일 새 도구 (최신 것이 앞)
+    const NEW_TOOLS = ['report', 'docfmt', 'adm-mask']; // 전체 도구 맨 위에 보일 새 도구 (최신 것이 앞)
     const FAV_KEY = 'sabok_fav_tools';
     // 비밀 프롬프트·행정/회계는 홈 상단 핵심 카드에 이미 있으므로 기본 즐겨찾기에서 제외
     const DEFAULT_FAVS = ['voca', 'eligibility', 'dashboard', 'support', 'newsletter', 'request'];
