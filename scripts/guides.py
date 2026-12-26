@@ -148,7 +148,7 @@ GUIDES = [
         "desc": "사회복지 사업 결과보고서의 구성, 목표 대비 실적표, 달성률·예산 집행률 계산법, 사전·사후 점수 쓰는 법, 목표 미달 사유와 개선 방안 쓰는 예시.",
         "lead": "계획만큼 했는지, 무엇이 달라졌는지, 다음엔 어떻게 할지",
         "prompts": ["result_report"],
-        "related": [("📋 결과보고서 키트 (무료 서식·예시·엑셀)", "/treasure.html#files"), ("📊 결과보고서 AI 프롬프트", "/prompts/result_report.html"), ("📈 데이터 분석 AI 프롬프트", "/prompts/data_analysis.html"), ("📄 계획서 필요성 쓰는 법", "/guide/proposal-need.html")],
+        "related": [("📋 결과보고서 자동 작성", "/tools/report.html"), ("📊 결과보고서 AI 프롬프트", "/prompts/result_report.html"), ("📈 데이터 분석 AI 프롬프트", "/prompts/data_analysis.html"), ("📄 계획서 필요성 쓰는 법", "/guide/proposal-need.html")],
         "body": """
         <div class="card">
             <p>결과보고서를 읽는 사람은 지원기관 담당자와 기관장이에요. 이들이 확인하는 건 세 가지예요. 계획한 만큼 했는가, 참여자에게 무엇이 달라졌는가, 다음엔 어떻게 할 것인가. 보고서의 모든 부분이 이 세 질문에 답하도록 구성하면 돼요.</p>

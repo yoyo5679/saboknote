@@ -670,7 +670,7 @@ def policy_pages():
 
 
 # ---------------------------------------------------------------- 사이트맵
-STATIC = ["/", "/about.html", "/tools/", "/tools/vat.html", "/tools/lecture-fee.html", "/tools/ltc-limit.html", "/tools/privacy-mask.html", "/tools/doc-format.html",
+STATIC = ["/", "/about.html", "/tools/", "/tools/vat.html", "/tools/lecture-fee.html", "/tools/ltc-limit.html", "/tools/privacy-mask.html", "/tools/doc-format.html", "/tools/report.html",
           "/treasure.html"]
 GUIDES = ["notebooklm_2026_guide", "notebooklm_advanced1", "notebooklm_advanced2", "notebooklm_advanced3",
           "notebooklm_advanced4", "notebooklm_advanced5", "notebooklm_advanced6", "antigravity_guide",
@@ -688,7 +688,7 @@ NEWSLETTERS = [
      "hero": "/newsletter/001/hero.jpg?v=2"},
     # 발송하면 sent를 True로 바꾸고 다시 만든다 (메일 먼저, 사이트 공개는 그다음)
     {"no": "002", "title": "올해의 대상은 '최종_진짜최종.hwp'", "when": "2026년 12월", "sent": False,
-     "desc": "2026 사복 어워즈 · 무료 결과보고서 키트 · 공문 줄 맞춰 주는 버튼과 은근히 틀리는 세 가지",
+     "desc": "2026 사복 어워즈 · 결과보고서 자동 작성 · 공문 줄 맞춰 주는 버튼과 은근히 틀리는 세 가지",
      "hero": "/newsletter/002/hero.jpg?v=2"},
 ]
 NEWSLETTERS = [n for n in NEWSLETTERS if n.get("sent", True)]

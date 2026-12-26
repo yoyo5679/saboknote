@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결과보고서 자동 작성 — 한 번 쓰면 표·달성률·요약까지 | 사복노트</title>
+    <meta name="description" content="회차와 예산만 적으면 달성률, 월별 표, 요약, 미달 사유, 총평이 같이 채워지는 결과보고서 도구예요. 한글(hwpx)과 워드로 받아요. 무료, 가입 없음.">
+    <link rel="canonical" href="https://www.saboknote.com/tools/report.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="📋 결과보고서 자동 작성 — 한 번 쓰면 끝까지 채워져요">
+    <meta property="og:description" content="회차와 예산만 적으면 달성률, 월별 표, 요약, 미달 사유, 총평이 같이 채워지는 결과보고서 도구예요. 한글(hwpx)과 워드로 받아요. 무료, 가입 없음.">
+    <meta property="og:url" content="https://www.saboknote.com/tools/report.html">
+    <meta property="og:image" content="https://www.saboknote.com/og-image.png">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "AI가 써 주는 건가요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아니요. 적은 숫자를 계산하고 정해진 문장에 넣어 줘요. 그래서 없는 내용을 지어내지 않고, 적은 내용은 서버로 보내지 않아요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "기관 양식이 따로 있으면요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "한글 파일로 받아서 표와 문장을 기관 양식에 옮겨 쓰세요. 공모처에서 정한 양식과 정산 지침이 먼저예요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "적은 내용이 저장되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "[💾 이 기기에 저장]을 눌렀을 때만 지금 쓰는 기기에 저장돼요. 같이 쓰는 PC라면 다 쓰고 [저장한 것 지우기]를 눌러 주세요."
+   }
+  }
+ ]
+}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; }
+        .top { background: linear-gradient(125deg, #0f2d6b 0%, #1e4eb5 45%, #3b7ef8 100%); color: #fff; padding: 28px 20px 32px; }
+        .top .site { font-size: 0.82rem; opacity: 0.85; margin-bottom: 10px; }
+        .top .site a { color: #fff; text-decoration: none; font-weight: 700; }
+        .top h1 { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; }
+        .top p { font-size: 0.9rem; opacity: 0.9; margin-top: 6px; }
+        main { max-width: 1240px; margin: 0 auto; padding: 16px 14px 110px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 6px; }
+        h3 { font-size: 0.98rem; font-weight: 800; margin: 18px 0 8px; }
+        .faq p, .desc p { font-size: 0.9rem; color: #475569; margin-bottom: 10px; }
+        .links a { display: inline-block; background: #eef2ff; color: #4338ca; border-radius: 20px; padding: 8px 14px; font-size: 0.85rem; font-weight: 700; text-decoration: none; margin: 0 6px 8px 0; }
+        footer { text-align: center; font-size: 0.78rem; color: #94a3b8; padding: 0 16px 40px; }
+        footer a { color: #64748b; }
+        .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .card { padding: 16px 14px; margin-bottom: 12px; scroll-margin-top: 12px; }
+        .card h2 { margin-bottom: 4px; }
+        .card h2 + .hint { margin: 0 0 12px; }
+        .hint { font-size: 0.84rem; color: #475569; }
+        .seg { display: flex; gap: 6px; }
+        .seg button { flex: 1; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 12px; padding: 11px 6px; font: inherit; font-size: 0.93rem; font-weight: 800; cursor: pointer; }
+        .seg button.on { background: #0c726c; border-color: #0c726c; color: #fff; }
+        input[type=text], input[type=date], textarea { width: 100%; min-width: 0; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 1rem; background: #fff; color: #0f172a; }
+        input:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px #dbeafe; }
+        input.auto { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; font-weight: 800; }
+        .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .g2 .all { grid-column: 1 / -1; }
+        .g2 label, .f label { margin-bottom: 3px; }
+        .f { margin-top: 10px; }
+        .gh, .gr { display: grid; gap: 5px; align-items: center; }
+        .gh { font-size: 0.76rem; font-weight: 700; color: #64748b; margin: 8px 0 3px; }
+        .gr { margin-bottom: 6px; }
+        .gr input { padding: 8px 7px; font-size: 0.95rem; }
+        .gr input.num { text-align: right; }
+        .gr input[type=date] { font-size: 0.86rem; padding: 8px 3px; }
+        .x { border: 0; background: none; color: #94a3b8; font-size: 1.05rem; cursor: pointer; padding: 6px 0; }
+        .add { border: 1.5px dashed #94a3b8; background: #f8fafc; color: #334155; border-radius: 10px; padding: 9px; width: 100%; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+        .live { background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; font-weight: 700; margin-top: 8px; }
+        .live:empty { display: none; }
+        .scroll { max-height: 330px; overflow: auto; }
+        .miss { border: 1.5px solid #fdba74; background: #fff7ed; border-radius: 12px; padding: 12px; margin-top: 10px; scroll-margin-top: 12px; }
+        .miss b.t { color: #9a3412; }
+        .miss .q { font-size: 0.84rem; font-weight: 800; color: #475569; margin: 10px 0 5px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+        .chips button { border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 18px; padding: 7px 11px; font: inherit; font-size: 0.84rem; cursor: pointer; text-align: left; }
+        .chips button.on { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 700; }
+        .chk { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 0.88rem; padding: 6px 0; color: #9a3412; cursor: pointer; }
+        .chk.gray { color: #475569; }
+        .bt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .bt button { flex: 1 1 130px; border: 0; border-radius: 12px; padding: 13px 8px; font: inherit; font-size: 0.93rem; font-weight: 800; cursor: pointer; background: #eef2ff; color: #3730a3; }
+        .bt button.go { background: #2563eb; color: #fff; }
+        .bt button:disabled { opacity: 0.45; }
+        .msg { margin-top: 10px; font-size: 0.88rem; border-radius: 12px; padding: 10px 12px; background: #ecfdf5; color: #065f46; }
+        .msg.bad { background: #fff7ed; color: #9a3412; }
+        .paper { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 24px 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.08); font-size: 0.86rem; line-height: 1.65; color: #0f172a; }
+        .paper > * { cursor: pointer; border-radius: 5px; }
+        .paper > *:hover { background: #f1f5f9; }
+        .paper .title { text-align: center; font-size: 1.25rem; font-weight: 900; margin: 4px 0 14px; }
+        .paper .h { font-size: 1rem; font-weight: 900; margin: 18px 0 5px; }
+        .paper .brk { border-top: 2px dashed #cbd5e1; border-radius: 0; padding-top: 16px; }
+        .paper .s { font-weight: 800; margin: 9px 0 4px 4px; }
+        .paper .o { display: flex; padding: 1px 2px 1px 8px; }
+        .paper .o span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .paper .o i { font-style: normal; margin-right: 5px; }
+        .paper .o button { border: 0; background: none; cursor: pointer; font-size: 0.8rem; opacity: 0.45; padding: 0 5px; align-self: flex-start; }
+        .paper .o button:hover { opacity: 1; }
+        .paper .ed span { border-bottom: 1.5px solid #a78bfa; }
+        .paper .stale span { background: #fee2e2; border-color: #dc2626; }
+        .paper .d { padding-left: 10px; }
+        .paper .n { font-size: 0.78rem; color: #475569; padding-left: 12px; }
+        .paper table { width: 100%; border-collapse: collapse; font-size: 0.78rem; line-height: 1.45; margin-bottom: 6px; table-layout: fixed; }
+        .paper td { border: 1px solid #475569; padding: 3px 5px; overflow-wrap: anywhere; white-space: pre-line; }
+        .paper td.b { background: #e7ebf2; font-weight: 700; text-align: center; }
+        .paper tr.sum td { background: #f6f7f9; font-weight: 700; }
+        .paper .L { text-align: left; } .paper .C { text-align: center; } .paper .R { text-align: right; }
+        .paper .sign { width: auto; margin: 0 0 10px auto; } .paper .sign td { width: 58px; } .paper .sign tr + tr td { height: 40px; }
+        .paper .ph { height: 120px; color: #94a3b8; text-align: center; }
+        .paper .todo { color: #dc2626; font-weight: 700; }
+        .paper textarea { font-size: 0.9rem; }
+        @keyframes fl { 0%, 45% { background: #fde047; } 100% { background: transparent; } }
+        .fl { animation: fl 1.6s ease-out; }
+        @keyframes hit { 0%, 60% { box-shadow: 0 0 0 4px #60a5fa; } 100% { box-shadow: 0 0 0 0 transparent; } }
+        .hit { animation: hit 1.6s; }
+        .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #0f172a; color: #fff; display: flex; align-items: center; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+        .dock p { flex: 1; font-size: 0.82rem; line-height: 1.4; min-width: 0; }
+        .dock button { border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; font-size: 0.93rem; font-weight: 800; padding: 11px 15px; cursor: pointer; }
+        .faq p { font-size: 0.9rem; color: #475569; margin-bottom: 8px; } .faq h3 { margin: 12px 0 4px; }
+        @media (max-width: 979px) { .prev { display: none; } body.see .prev { display: block; } body.see .left { display: none; } }
+        @media (min-width: 980px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } .prev { position: sticky; top: 12px; align-self: start; } .prev .paper { max-height: calc(100vh - 80px); overflow: auto; padding: 28px 26px; } .dock { display: none; } main { padding-bottom: 40px; } }
+        @media (prefers-reduced-motion: reduce) { .fl, .hit { animation-duration: 0.01s; } }
+        [hidden] { display: none !important; }
+    </style>
+    <meta name="google-adsense-account" content="ca-pub-4943960812497979">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4943960812497979"
+        crossorigin="anonymous"></script>
+    <script defer src="/track.js?v=1"></script>
+</head>
+
+<body>
+    <div class="top" id="top">
+        <div class="site"><a href="/">📔 사복노트</a> › <a href="/tools/">도구</a> › 결과보고서 자동 작성</div>
+        <h1>📋 결과보고서 자동 작성</h1>
+        <p>한 번만 쓰면 나머지는 알아서 채워져요</p>
+    </div>
+    <main>
+        <div class="cols">
+            <div class="left">
+                <div class="card">
+                    <h2>어떤 보고서예요?</h2>
+                    <div class="seg" id="type" style="margin-top:10px;"><button type="button" data-t="prog">🎨 프로그램형</button><button type="button" data-t="case">🤝 사례관리형</button></div>
+                    <div class="msg" id="smp" hidden>👀 지금은 <b>지어낸 예시</b>예요. 숫자를 하나 바꿔 보세요. 보고서에서 같이 바뀌는 곳이 노랗게 반짝여요.</div>
+                    <div class="bt"><button type="button" class="go" id="clear">✏️ 비우고 내 것 쓰기</button><button type="button" id="ex">👀 예시 보기</button></div>
+                </div>
+                <div class="card" id="c-info">
+                    <h2>① 사업 기본 정보</h2>
+                    <div class="g2" style="margin-top:10px;">
+                        <div class="all"><label for="f-name">사업명</label><input type="text" id="f-name" data-f="name" placeholder="예: 마음 잇는 한 끼"></div>
+                        <div><label for="f-start">시작하는 날</label><input type="date" id="f-start" data-f="start"></div>
+                        <div><label for="f-end">끝나는 날</label><input type="date" id="f-end" data-f="end"></div>
+                        <div class="all"><label for="f-target">대상</label><input type="text" id="f-target" data-f="target" placeholder="예: 65세 이상 혼자 사는 어르신 20명"></div>
+                        <div class="all"><label for="f-goal">사업 목적 (한 줄)</label><input type="text" id="f-goal" data-f="goal" placeholder="예: 혼자 사는 어르신이 이웃을 만들도록 지원"></div>
+                        <div><label for="f-place" id="l-place">장소</label><input type="text" id="f-place" data-f="place"></div>
+                        <div><label for="f-owner">담당</label><input type="text" id="f-owner" data-f="owner"></div>
+                        <div class="all"><label for="f-sign">결재란 (쉼표로 나눠요)</label><input type="text" id="f-sign" data-f="sign" placeholder="담당, 팀장, 관장"></div>
+                    </div>
+                </div>
+                <div class="card" id="c-ses">
+                    <h2>② 회차 기록</h2>
+                    <p class="hint">엑셀에서 날짜, 내용, 인원 세 칸을 복사해 첫 칸에 붙여 넣어도 돼요. 횟수와 연인원은 여기서 자동으로 세요.</p>
+                    <div class="scroll" id="t-sessions"></div>
+                    <button type="button" class="add" data-add="sessions">＋ 회차 추가</button>
+                    <div class="f"><label for="f-cap">한 번에 몇 명 계획했어요? (연인원 목표 = 계획 횟수 × 이 숫자)</label><input type="text" inputmode="numeric" id="f-cap" data-f="cap" placeholder="예: 20"></div>
+                    <div class="live" id="lv-ses"></div>
+                </div>
+                <div class="card" id="c-rows">
+                    <h2><span class="no">③</span> 목표와 실적</h2>
+                    <p class="hint">초록 칸은 🔗 자동으로 채워진 칸이에요.</p>
+                    <div id="t-rows"></div>
+                    <button type="button" class="add" data-add="rows">＋ 항목 추가</button>
+                    <div class="live" id="lv-rows"></div>
+                </div>
+                <div class="card" id="c-miss" hidden>
+                    <h2>🔎 목표에 못 미친 항목</h2>
+                    <p class="hint">실제로 있었던 일만 골라 주세요. 고르면 6번 표, 요약, 총평에 같이 들어가요. 문장은 고쳐도 돼요.</p>
+                    <div id="t-miss"></div>
+                </div>
+                <div class="card" id="c-budget">
+                    <h2><span class="no">④</span> 예산</h2>
+                    <p class="hint">잔액, 집행률, 합계는 자동이에요. 엑셀에서 붙여 넣어도 돼요.</p>
+                    <div id="t-budget"></div>
+                    <button type="button" class="add" data-add="budget">＋ 항목 추가</button>
+                    <div class="live" id="lv-budget"></div>
+                    <div class="f"><label for="f-leftWhy">잔액이 생긴 이유 (선택)</label><input type="text" id="f-leftWhy" data-f="leftWhy" placeholder="예: 식재료 단체 구매로 절감"></div>
+                </div>
+                <div class="card" id="c-chg">
+                    <h2><span class="no">⑤</span> 달라진 점</h2>
+                    <div id="goals"><p class="hint" style="margin:8px 0;">가구와 함께 세운 목표를 세어 주세요.</p><div class="g2" style="grid-template-columns:1fr 1fr 1fr;"><div><label for="f-ga">이룸</label><input type="text" inputmode="numeric" id="f-ga" data-f="ga"></div><div><label for="f-gb">일부 이룸</label><input type="text" inputmode="numeric" id="f-gb" data-f="gb"></div><div><label for="f-gc">못 이룸</label><input type="text" inputmode="numeric" id="f-gc" data-f="gc"></div></div></div>
+                    <p class="hint" style="margin-top:10px;">사전·사후 조사를 했으면 평균을 적어요. 안 했으면 비워 두세요.</p>
+                    <div id="t-chg"></div>
+                    <button type="button" class="add" data-add="chg">＋ 지표 추가</button>
+                    <div class="f"><label for="f-chgN">사전·사후 둘 다 답한 사람 (명)</label><input type="text" inputmode="numeric" id="f-chgN" data-f="chgN"></div>
+                </div>
+                <div class="card" id="c-sat">
+                    <h2><span class="no">⑥</span> 만족도 (선택)</h2>
+                    <div id="t-sat"></div>
+                    <button type="button" class="add" data-add="sat">＋ 문항 추가</button>
+                    <div class="g2 f"><div><label for="f-satN">답한 사람 (명)</label><input type="text" inputmode="numeric" id="f-satN" data-f="satN"></div><div><label for="f-satG">목표 점수 (5점 만점)</label><input type="text" inputmode="decimal" id="f-satG" data-f="satG"></div></div>
+                </div>
+                <div class="card" id="c-quote">
+                    <h2><span class="no">⑦</span> 참여자 말, 내년 계획</h2>
+                    <p class="hint">이름 대신 "참여자 A(70대)"처럼 써 주세요.</p>
+                    <div id="t-quotes"></div>
+                    <button type="button" class="add" data-add="quotes">＋ 한마디 추가</button>
+                    <div class="f"><label for="f-plan">내년 계획 (한 줄에 하나씩)</label><textarea id="f-plan" data-f="plan" rows="2" placeholder="예: 희망하는 참여자를 봉사자로 세움"></textarea></div>
+                    <div class="g2 f"><div><label for="f-photos">사진 칸 개수</label><input type="text" inputmode="numeric" id="f-photos" data-f="photos" placeholder="0"></div><div><label for="f-attach">그 밖의 붙임</label><input type="text" id="f-attach" data-f="attach" placeholder="쉼표로 나눠요"></div></div>
+                </div>
+                <div class="card" id="c-down">
+                    <h2>✅ 자동 점검하고 받기</h2>
+                    <div id="checks"></div>
+                    <div class="bt"><button type="button" class="go" data-d="hwpx">📄 한글로 받기</button><button type="button" class="go" data-d="docx">📝 워드로 받기</button><button type="button" data-d="copy">📋 글만 복사</button></div>
+                    <div class="bt"><button type="button" id="save">💾 이 기기에 저장</button><button type="button" id="forget" hidden>🗑️ 저장한 것 지우기</button></div>
+                    <div class="msg" id="msg" role="status" hidden></div>
+                    <p class="hint" style="margin-top:10px;">적은 내용은 서버로 보내지 않아요. 결재 올리기 전에 한글에서 한 번 확인해 주세요.</p>
+                </div>
+            </div>
+            <div class="prev">
+                <p class="hint" style="margin-bottom:6px;">누르면 그 내용을 쓴 칸으로 가요. ✏️를 누르면 문장을 직접 고칠 수 있어요.</p>
+                <div class="paper" id="paper"></div>
+            </div>
+        </div>
+        <div class="card faq" style="margin-top:12px;"><h2>자주 묻는 질문</h2><h3>AI가 써 주는 건가요?</h3><p>아니요. 적은 숫자를 계산하고 정해진 문장에 넣어 줘요. 그래서 없는 내용을 지어내지 않고, 적은 내용은 서버로 보내지 않아요.</p><h3>기관 양식이 따로 있으면요?</h3><p>한글 파일로 받아서 표와 문장을 기관 양식에 옮겨 쓰세요. 공모처에서 정한 양식과 정산 지침이 먼저예요.</p><h3>적은 내용이 저장되나요?</h3><p>[💾 이 기기에 저장]을 눌렀을 때만 지금 쓰는 기기에 저장돼요. 같이 쓰는 PC라면 다 쓰고 [저장한 것 지우기]를 눌러 주세요.</p></div>
+        <div class="card links"><h2>같이 쓰면 좋아요</h2>
+            <a href="/guide/result-report.html">📊 결과보고서 쓰는 법</a>
+            <a href="/tools/doc-format.html">🪄 서식 버튼</a>
+            <a href="/prompts/result_report.html">🤖 결과보고서 AI 프롬프트</a>
+        </div>
+    </main>
+    <div class="dock"><p id="dock"></p><button type="button" id="see">📄 보고서 보기</button></div>
+    <footer><a href="/">사복노트</a> · <a href="/tools/">도구 모음</a></footer>
+    <script src="/reportgen.js?v=1"></script>
+    <script src="/report-ui.js?v=1"></script>
+</body>
+
+</html>
