@@ -204,7 +204,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
       <button class="ct-cta" id="remoteBtn" disabled style="background:#cbd5e1;color:#475569;cursor:not-allowed;box-shadow:none;">🔒 아직 잠겨 있어요</button>
       <div class="ct-hint" id="remoteHint">꼼꼼히 점검하고 열게요</div>
     </div>
-    <div class="note-old" style="margin:12px 14px 16px;">💡 기다리는 동안엔 <a href="/tools/doc-format.html" target="_blank" rel="noopener" style="color:var(--g);font-weight:700;">🪄 서식 버튼</a>을 써 보세요. 설치 없이 폰에서도 돼요.</div>
+    <div class="note-old" style="margin:12px 14px 16px;">💡 처음엔 같이 든 <b>연습용 공문</b>으로 눌러 보세요. 내 문서에 쓸 땐 <b>먼저 저장</b>하고요.<br>🛡️ 처음 켤 때 윈도우가 "PC를 보호했습니다"라고 물을 수 있어요. 기관 PC라면 전산 담당자에게 먼저 확인해 주세요.<br>📱 폰이거나 설치가 어려우면 <a href="/tools/doc-format.html" target="_blank" rel="noopener" style="color:var(--g);font-weight:700;">🪄 서식 버튼</a>을 쓰면 돼요.</div>
   </div>
 </div>
 
@@ -484,13 +484,13 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 <script>
 // 서식 리모컨 다운로드 잠금. 열 때: 파일을 /downloads/에 올리고 그 주소를 아래에 적는다.
 // 비어 있으면 잠김. 파일을 미리 올려 두면 주소로 받아지니, 열기 전에는 올리지 않는다.
-const REMOTE_FILE = '';
+const REMOTE_FILE = '/downloads/saboknote-remote.zip';
 if (REMOTE_FILE) {
   const b = document.getElementById('remoteBtn');
   b.disabled = false; b.removeAttribute('style'); b.textContent = '📥 프로그램 받기';
   b.onclick = () => { const a = document.createElement('a'); a.href = REMOTE_FILE; a.download = ''; a.click(); };
   document.getElementById('remoteBadge').textContent = '🎁 무료';
-  document.getElementById('remoteHint').textContent = '압축을 풀고 실행하면 끝 · 한글 프로그램이 있어야 해요';
+  document.getElementById('remoteHint').textContent = '압축을 풀고 실행해요 · 윈도우 한글이 있어야 해요';
 }
 
 function go(url){ window.open(url, '_blank'); }
