@@ -484,7 +484,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--g5);color:var(--text
 <script>
 // 서식 리모컨 다운로드 잠금. 열 때: 파일을 /downloads/에 올리고 그 주소를 아래에 적는다.
 // 비어 있으면 잠김. 파일을 미리 올려 두면 주소로 받아지니, 열기 전에는 올리지 않는다.
-const REMOTE_FILE = '/downloads/saboknote-remote.zip';
+const REMOTE_FILE = '/downloads/saboknote-remote.zip?v=1.1';
 if (REMOTE_FILE) {
   const b = document.getElementById('remoteBtn');
   b.disabled = false; b.removeAttribute('style'); b.textContent = '📥 프로그램 받기';
