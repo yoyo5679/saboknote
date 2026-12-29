@@ -3094,10 +3094,9 @@ try {
         const modalTitle = document.getElementById('modal-title');
         if (!data || !easy || !modalBody || !modalTitle) return false;
         trackUse('prompt_open');
-        const saved = psGet(type).fields || {};
         const fieldsHtml = Object.entries(easy.f).map(([i, [q, ex]]) => `
             <label class="ps-easy-q" for="ps-in-${i}">${escapeHtml(q)}</label>
-            <textarea id="ps-in-${i}" class="calc-input ps-input" data-i="${i}" rows="3" placeholder="예: ${escapeHtml(ex)}" oninput="psOnInput('${type}')">${escapeHtml(saved[i] || '')}</textarea>
+            <textarea id="ps-in-${i}" class="calc-input ps-input" data-i="${i}" rows="3" placeholder="예: ${escapeHtml(ex)}" oninput="psOnInput('${type}')"></textarea>
             <button class="ps-easy-ex" onclick="psEasyExample('${type}', ${i})">✨ 예시 넣어 보기</button>`).join('');
         modalTitle.innerText = easy.t;
         modalBody.innerHTML = `
@@ -3109,7 +3108,9 @@ try {
                 <div class="ps-easy-head"><span>${data.icon}</span><div><b>${escapeHtml(easy.t)}</b><small>이럴 때 써요: ${escapeHtml(easy.w)}</small></div></div>
 
                 <div class="ps-easy-step"><span class="n">1</span>아래 칸을 채워요</div>
+                <div id="ps-saved-note">${psSavedNote(type)}</div>
                 <div class="ps-fill ps-easy-fill" id="ps-fill">${fieldsHtml}
+                    <button class="ps-easy-ex ps-easy-clear" onclick="clearPromptFields('${type}')">🧹 모두 비우기</button>
                     <p class="ps-note">실명·연락처·주민번호는 쓰지 마세요. "김OO", "70대 여성"처럼 바꿔 쓰면 돼요. <a class="ps-mask-link" href="/tools/privacy-mask.html" target="_blank" rel="noopener">🙈 한 번에 가려 주는 도구</a></p>
                 </div>
 
@@ -3371,16 +3372,14 @@ ${fields}
         trackUse('prompt_open');
         psSyncFromServer();
         const saved = psGet(type);
-        const savedFields = saved.fields || {};
         const core = promptCore(data);
         const fieldHtml = (f, i, rows) => `
                     <label class="ps-label" for="ps-in-${i}">${escapeHtml(f)}</label>
-                    <textarea id="ps-in-${i}" class="calc-input ps-input" data-i="${i}" rows="${rows}" oninput="psOnInput('${type}')">${escapeHtml(savedFields[i] || '')}</textarea>`;
+                    <textarea id="ps-in-${i}" class="calc-input ps-input" data-i="${i}" rows="${rows}" oninput="psOnInput('${type}')"></textarea>`;
         const coreHtml = core.map(i => fieldHtml(data.fields[i], i, 3)).join('');
         const restIdx = data.fields.map((_, i) => i).filter(i => !core.includes(i));
-        const restFilled = restIdx.some(i => (savedFields[i] || '').trim());
         const restHtml = restIdx.length ? `
-                <details class="ps-more"${restFilled ? ' open' : ''}>
+                <details class="ps-more">
                     <summary>➕ 더 자세히 적기 <span>(선택 · 비워도 돼요)</span></summary>
                     ${restIdx.map(i => fieldHtml(data.fields[i], i, 2)).join('')}
                 </details>` : '';
@@ -3411,8 +3410,7 @@ ${fields}
                     <button id="ps-save-btn" class="btn-primary btn-outline" onclick="savePromptFields('${type}')">💾 내 입력 저장</button>
                     <button class="btn-primary btn-outline" onclick="clearPromptFields('${type}')">비우기</button>
                 </div>
-                <div id="ps-saved-note">${psHasFields(saved) ? `<p class="ps-saved-note">💾 저장해 둔 입력을 불러왔어요. <button onclick="clearPromptFields('${type}', true)">저장한 입력 지우기</button></p>` : ''}
-                </div>
+                <div id="ps-saved-note">${psSavedNote(type)}</div>
             </div>
             <div id="ps-status" class="ps-status"></div>
 
@@ -3426,7 +3424,7 @@ ${fields}
                 <div id="ps-after-copy"></div>
                 <details class="ps-preview">
                     <summary>복사될 프롬프트 전체 보기</summary>
-                    <div id="prompt-text" class="prompt-text-area">${escapeHtml(buildPrompt(data, savedFields))}</div>
+                    <div id="prompt-text" class="prompt-text-area">${escapeHtml(buildPrompt(data, {}))}</div>
                 </details>
             </div>
             ${PS_FORM_PROMPTS.includes(type) ? `
@@ -3971,7 +3969,6 @@ ${fields}
         const el = document.getElementById('ps-status');
         if (!el) return;
         if (what === 'unfav') { el.innerHTML = '보관함에서 뺐어요.'; return; }
-        if (what === 'cleared') { el.innerHTML = '저장해 둔 입력을 지웠어요.'; return; }
         if (where === 'cloud') { el.innerHTML = '☁️ 계정에 저장했어요. 다른 기기에서도 보여요.'; return; }
         el.innerHTML = '💾 이 기기에 저장했어요. 카카오·구글을 연결하면 사무실 PC·휴대폰에서도 보여요.' + psLoginButtons();
     }
@@ -3990,27 +3987,45 @@ ${fields}
     window.savePromptFields = async function (type) {
         if (!AI_PROMPTS[type]) return;
         const fields = psFieldsFromInputs();
+        if (!Object.keys(fields).length) { const st = document.getElementById('ps-status'); if (st) st.textContent = '칸을 채우고 저장해 주세요.'; return; }
         const pii = findPII(Object.values(fields).join('\n'));
         if (pii && !confirm(`${pii}로 보이는 내용이 있어요.\n대상자 개인정보라면 지우고 저장해 주세요.\n(기관 대표번호처럼 공개된 정보면 그대로 저장해도 돼요)\n\n그대로 저장할까요?`)) return;
         const btn = document.getElementById('ps-save-btn');
         if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
         const where = await psPut(type, { fav: psGet(type).fav, fields });
         if (btn) { btn.disabled = false; btn.textContent = '💾 내 입력 저장'; }
-        if (Object.keys(fields).length) { trackUse('prompt_save'); psShowSaveStatus(where, 'fields'); }
-        else psShowSaveStatus(where, 'cleared');
+        trackUse('prompt_save'); psShowSaveStatus(where, 'fields');
+        const note = document.getElementById('ps-saved-note');
+        if (note) note.innerHTML = psSavedNote(type);
     };
 
-    window.clearPromptFields = async function (type, askFirst) {
-        if (askFirst && !confirm('이 프롬프트에 저장해 둔 입력을 지울까요?\n이 기기와 계정에서 함께 지워져요.')) return;
-        document.querySelectorAll('#ps-fill .ps-input').forEach(el => { el.value = ''; });
-        const note = document.getElementById('ps-saved-note');
-        if (note) note.innerHTML = '';
+    // 저장해 둔 입력은 저절로 채우지 않고, 누를 때만 불러온다 (남의 글이나 예시로 보이지 않게)
+    function psSavedNote(type) {
+        if (!psHasFields(psGet(type))) return '';
+        return `<p class="ps-saved-note">💾 저장한 내 입력이 있어요 <button class="load" onclick="loadPromptFields('${type}')">불러오기</button> <button onclick="deletePromptFields('${type}')">지우기</button></p>`;
+    }
+    window.loadPromptFields = function (type) {
+        const fields = psGet(type).fields || {};
+        const now = psFieldsFromInputs();
+        if (Object.keys(now).length && !confirm('지금 쓴 글 대신 저장한 입력을 넣을까요?')) return;
+        document.querySelectorAll('#ps-fill .ps-input').forEach(el => { el.value = fields[el.dataset.i] || ''; });
+        const more = document.querySelector('#ps-fill .ps-more');
+        if (more && [...more.querySelectorAll('.ps-input')].some(el => el.value.trim())) more.open = true;
         window.psOnInput(type);
+    };
+    window.deletePromptFields = async function (type) {
+        if (!confirm('이 프롬프트에 저장해 둔 입력을 지울까요?\n이 기기와 계정에서 함께 지워져요.')) return;
         const cur = psGet(type);
-        if (psHasFields(cur)) {
-            const where = await psPut(type, { fav: cur.fav, fields: {} });
-            psShowSaveStatus(where, 'cleared');
-        }
+        const job = psPut(type, { fav: cur.fav, fields: {} });
+        const note = document.getElementById('ps-saved-note');
+        if (note) note.innerHTML = '<p class="ps-saved-note">저장해 둔 입력을 지웠어요.</p>';
+        await job;
+    };
+
+    // 화면의 칸만 비운다. 저장해 둔 입력은 [지우기]로만 지운다
+    window.clearPromptFields = function (type) {
+        document.querySelectorAll('#ps-fill .ps-input').forEach(el => { el.value = ''; });
+        window.psOnInput(type);
     };
 
     // 복사 직후: 완료 안내 + (아직이면) 비밀편지 구독 + (3번째 복사부터, 연결 전이면) 로그인 권유
