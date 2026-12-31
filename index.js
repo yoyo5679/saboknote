@@ -7009,6 +7009,7 @@ ${fields}
 
             const myUserId = getOrCreateUserId();
 
+            await ensureAnonSession();
             const { error } = await supabase
                 .from('posts')
                 .insert([
@@ -7023,12 +7024,46 @@ ${fields}
             maybeShowSyncNudge();
         } catch (err) {
             console.error('Error submitting post:', err);
-            alert('게시 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '게시 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '🪄 익명으로 게시하기';
         }
     };
+
+    /* ===== 게시판 권한 =====
+       글 주인은 로그인 세션(auth_uid)으로 확인하고, 실제 허용·차단은 서버 규칙(board_guard)이 한다.
+       여기서는 버튼을 보여 줄지만 정한다. */
+    const boardAdminCache = {};
+    async function boardMe() {
+        const session = await ensureAnonSession().catch(() => null);
+        const u = session && session.user;
+        if (!u) return { uid: '', admin: false };
+        if (!u.is_anonymous && boardAdminCache[u.id] === undefined) {
+            try {
+                const { data, error } = await withTimeout(supabase.rpc('is_board_admin'), 5000);
+                if (!error) boardAdminCache[u.id] = data === true;
+            } catch (e) { /* 다음에 다시 확인 */ }
+        }
+        return { uid: u.id, admin: boardAdminCache[u.id] === true };
+    }
+    function boardErrorText(err, fallback) {
+        return /LINK_NOT_ALLOWED/.test((err && err.message) || '')
+            ? '스팸을 막으려고 인터넷 주소는 커뮤니티의 [정보 공유방]에만 올릴 수 있어요.\n주소를 빼거나 정보 공유방에 올려 주세요.'
+            : fallback;
+    }
+    const BOARD_NOT_MINE = '내가 쓴 글로 확인되지 않아 바꿀 수 없어요.\n글을 쓴 기기나 로그인 계정에서 다시 해 주세요.';
+    // 서버가 막으면 오류 없이 0건이 돌아오므로 실제로 지워졌는지 확인한다
+    async function boardDelete(table, id) {
+        await ensureAnonSession();
+        const { data, error } = await supabase.from(table).delete().eq('id', id).select('id');
+        if (error) throw error;
+        if (!data || !data.length) { alert(BOARD_NOT_MINE); return false; }
+        return true;
+    }
+    function boardAdminButton(fn, args) {
+        return `<div style="margin-top:8px;"><button class="board-admin-del" onclick="${fn}(${args.map(a => `'${a}'`).join(', ')})" style="padding:6px 12px; border-radius:10px; border:1px solid #fee2e2; background:#fff5f5; color:#ef4444; font-size:0.78rem; font-weight:700; cursor:pointer;">🛡️ 관리자 삭제</button></div>`;
+    }
 
     /* ===== 받은 감사 리액션 =====
        Q&A 답변(reply_type='help')과 커뮤니티 댓글(reply_type='community')에
@@ -7137,14 +7172,15 @@ ${fields}
             let repliesHtml = replies.length > 0 ? '' : '<p style="text-align:center; padding:30px 0; color:var(--text-6); font-size:0.9rem;">아직 등록된 답변이 없습니다.<br>첫 번째 답변의 주인공이 되어보세요! ✨</p>';
 
             const myUserId = getOrCreateUserId();
+            const me = await boardMe();
             const thanksInfo = await fetchThanksInfo(replies.map(r => r.id), 'help', myUserId);
             replies.forEach(r => {
-                const isMyReply = r.user_id && r.user_id === myUserId;
+                const isMyReply = !!r.auth_uid && r.auth_uid === me.uid;
                 const replyActions = isMyReply ? `
                     <div style="display:flex; gap:6px; margin-top:8px;">
                         <button onclick="editReply('${r.id}', '${post.id}')" style="flex:1; padding:6px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-4); font-size:0.78rem; font-weight:700; cursor:pointer;">✏️ 수정</button>
                         <button onclick="deleteReply('${r.id}', '${post.id}')" style="flex:1; padding:6px; border-radius:10px; border:1px solid #fee2e2; background:#fff5f5; color:#ef4444; font-size:0.78rem; font-weight:700; cursor:pointer;">🗑️ 삭제</button>
-                    </div>` : '';
+                    </div>` : (me.admin ? boardAdminButton('deleteReply', [r.id, post.id]) : '');
                 const thanksHtml = isMyReply ? '' : renderThanksButton(r.id, 'help', r.user_id, thanksInfo[r.id]);
                 repliesHtml += `
                 <div id="reply-item-${r.id}" style="background:var(--surface-2); padding:16px; border-radius:14px; border:1px solid var(--border); margin-bottom:12px;">
@@ -7160,13 +7196,13 @@ ${fields}
             });
 
             // 본인 글 확인 후 수정/삭제 버튼 생성
-            const isMyPost = post.user_id && post.user_id === myUserId;
+            const isMyPost = !!post.auth_uid && post.auth_uid === me.uid;
             const myPostActions = isMyPost ? `
                 <div style="display:flex; gap:8px; margin-top:12px;">
                     <button onclick="openEditHelpMeModal('${post.id}')" style="flex:1; padding:8px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-4); font-size:0.82rem; font-weight:700; cursor:pointer;">✏️ 수정</button>
                     <button onclick="deleteHelpMePost('${post.id}')" style="flex:1; padding:8px; border-radius:12px; border:1px solid #fee2e2; background:#fff5f5; color:#ef4444; font-size:0.82rem; font-weight:700; cursor:pointer;">🗑️ 삭제</button>
                 </div>
-            ` : '';
+            ` : (me.admin ? boardAdminButton('deleteHelpMePost', [post.id]) : '');
 
             const modalContent = `
             <div style="display:flex; flex-direction:column; gap:20px;">
@@ -7217,6 +7253,7 @@ ${fields}
             btn.disabled = true;
             btn.innerText = '등록 중...';
 
+            await ensureAnonSession();
             const { error } = await supabase
                 .from('replies')
                 .insert([
@@ -7229,7 +7266,7 @@ ${fields}
             openQaDetail(postId);
         } catch (err) {
             console.error('Error submitting reply:', err);
-            alert('답변 등록 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '답변 등록 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '답변 등록';
@@ -7336,13 +7373,7 @@ ${fields}
     window.deleteHelpMePost = async function (postId) {
         if (!confirm('정말 이 질문을 삭제하시겠습니까?')) return;
         try {
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
-                .from('posts')
-                .delete()
-                .eq('id', postId)
-                .eq('user_id', myUserId);
-            if (error) throw error;
+            if (!await boardDelete('posts', postId)) return;
             alert('질문이 삭제되었습니다.');
             document.getElementById('close-modal').click();
             initHelpMe();
@@ -7406,21 +7437,21 @@ ${fields}
             btn.disabled = true;
             btn.innerText = '수정 중...';
 
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
+            await ensureAnonSession();
+            const { data: changed, error } = await supabase
                 .from('posts')
                 .update({ title, category, content })
                 .eq('id', postId)
-                .eq('user_id', myUserId);
-
+                .select('id');
             if (error) throw error;
+            if (!changed || !changed.length) { alert(BOARD_NOT_MINE); return; }
 
             alert('질문이 수정되었습니다!');
             document.getElementById('close-modal').click();
             initHelpMe();
         } catch (err) {
             console.error('Update error:', err);
-            alert('수정 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '수정 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '💾 수정 완료';
@@ -7597,6 +7628,7 @@ ${fields}
 
             const myUserId = getOrCreateUserId();
 
+            await ensureAnonSession();
             const { error } = await supabase
                 .from('community_posts')
                 .insert([
@@ -7618,7 +7650,7 @@ ${fields}
             maybeShowSyncNudge();
         } catch (err) {
             console.error('Error submitting community post:', err);
-            alert('등록 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '등록 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '✏️ 커뮤니티에 글 남기기';
@@ -7653,14 +7685,15 @@ ${fields}
             let repliesHtml = safeReplies.length > 0 ? '' : '<p style="text-align:center; padding:30px 0; color:var(--text-6); font-size:0.9rem;">아직 댓글이 없습니다.<br>첫 번째 댓글을 남겨보세요! ✨</p>';
 
             const myUserId = getOrCreateUserId();
+            const me = await boardMe();
             const thanksInfo = await fetchThanksInfo(safeReplies.map(r => r.id), 'community', myUserId);
             safeReplies.forEach(r => {
-                const isMyReply = r.user_id && r.user_id === myUserId;
+                const isMyReply = !!r.auth_uid && r.auth_uid === me.uid;
                 const replyActions = isMyReply ? `
                     <div style="display:flex; gap:6px; margin-top:8px;">
                         <button onclick="editCommReply('${r.id}', '${post.id}')" style="flex:1; padding:6px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-4); font-size:0.78rem; font-weight:700; cursor:pointer;">✏️ 수정</button>
                         <button onclick="deleteCommReply('${r.id}', '${post.id}')" style="flex:1; padding:6px; border-radius:10px; border:1px solid #fee2e2; background:#fff5f5; color:#ef4444; font-size:0.78rem; font-weight:700; cursor:pointer;">🗑️ 삭제</button>
-                    </div>` : '';
+                    </div>` : (me.admin ? boardAdminButton('deleteCommReply', [r.id, post.id]) : '');
                 const thanksHtml = isMyReply ? '' : renderThanksButton(r.id, 'community', r.user_id, thanksInfo[r.id]);
                 repliesHtml += `
                 <div id="comm-reply-item-${r.id}" style="background:var(--surface-2); padding:16px; border-radius:14px; border:1px solid var(--border); margin-bottom:12px;">
@@ -7683,13 +7716,13 @@ ${fields}
             if (post.category === '하루일기') { badgeColor = '#fef3c7'; textColor = '#b45309'; }
 
             // 내가 쓴 글인지 확인
-            const isMyPost = post.user_id && post.user_id === myUserId;
+            const isMyPost = !!post.auth_uid && post.auth_uid === me.uid;
             const myPostActions = isMyPost ? `
                 <div style="display:flex; gap:8px; margin-top:12px;">
                     <button onclick="openEditCommunityModal('${post.id}')" style="flex:1; padding:8px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-4); font-size:0.82rem; font-weight:700; cursor:pointer;">✏️ 수정</button>
                     <button onclick="deleteCommunityPost('${post.id}')" style="flex:1; padding:8px; border-radius:12px; border:1px solid #fee2e2; background:#fff5f5; color:#ef4444; font-size:0.82rem; font-weight:700; cursor:pointer;">🗑️ 삭제</button>
                 </div>
-            ` : '';
+            ` : (me.admin ? boardAdminButton('deleteCommunityPost', [post.id]) : '');
 
             const modalContent = `
             <div style="display:flex; flex-direction:column; gap:20px;">
@@ -7740,6 +7773,7 @@ ${fields}
             btn.disabled = true;
             btn.innerText = '등록 중...';
 
+            await ensureAnonSession();
             const { error } = await supabase
                 .from('community_replies')
                 .insert([
@@ -7758,6 +7792,7 @@ ${fields}
             openCommunityDetailModal(postId);
         } catch (err) {
             console.error('Error submitting reply:', err);
+            alert(boardErrorText(err, '댓글 등록 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '댓글 작성';
@@ -7768,13 +7803,7 @@ ${fields}
     window.deleteCommunityPost = async function (postId) {
         if (!confirm('정말 이 글을 삭제하시겠습니까?')) return;
         try {
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
-                .from('community_posts')
-                .delete()
-                .eq('id', postId)
-                .eq('user_id', myUserId); // 본인 글만 삭제 가능
-            if (error) throw error;
+            if (!await boardDelete('community_posts', postId)) return;
             alert('글이 삭제되었습니다.');
             document.getElementById('close-modal').click();
             loadCommunityPosts('all');
@@ -7837,21 +7866,21 @@ ${fields}
             btn.disabled = true;
             btn.innerText = '수정 중...';
 
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
+            await ensureAnonSession();
+            const { data: changed, error } = await supabase
                 .from('community_posts')
                 .update({ title, category, content })
                 .eq('id', postId)
-                .eq('user_id', myUserId); // 본인 글만 수정 가능
-
+                .select('id');
             if (error) throw error;
+            if (!changed || !changed.length) { alert(BOARD_NOT_MINE); return; }
 
             alert('글이 수정되었습니다!');
             document.getElementById('close-modal').click();
             loadCommunityPosts('all');
         } catch (err) {
             console.error('Update error:', err);
-            alert('수정 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '수정 중 오류가 발생했습니다.'));
         } finally {
             btn.disabled = false;
             btn.innerText = '💾 수정 완료';
@@ -7862,13 +7891,7 @@ ${fields}
     window.deleteReply = async function (replyId, postId) {
         if (!confirm('이 답변을 삭제하시겠습니까?')) return;
         try {
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
-                .from('replies')
-                .delete()
-                .eq('id', replyId)
-                .eq('user_id', myUserId);
-            if (error) throw error;
+            if (!await boardDelete('replies', replyId)) return;
             openQaDetail(postId);
         } catch (err) {
             console.error('Reply delete error:', err);
@@ -7906,17 +7929,18 @@ ${fields}
         if (!content || !content.trim()) { alert('내용을 입력해주세요.'); return; }
         try {
             btn.disabled = true; btn.innerText = '수정 중...';
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
+            await ensureAnonSession();
+            const { data: changed, error } = await supabase
                 .from('replies')
                 .update({ content })
                 .eq('id', replyId)
-                .eq('user_id', myUserId);
+                .select('id');
             if (error) throw error;
+            if (!changed || !changed.length) { alert(BOARD_NOT_MINE); return; }
             openQaDetail(postId);
         } catch (err) {
             console.error('Update reply error:', err);
-            alert('수정 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '수정 중 오류가 발생했습니다.'));
         } finally {
             if (btn) { btn.disabled = false; btn.innerText = '💾 수정 완료'; }
         }
@@ -7926,13 +7950,7 @@ ${fields}
     window.deleteCommReply = async function (replyId, postId) {
         if (!confirm('이 댓글을 삭제하시겠습니까?')) return;
         try {
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
-                .from('community_replies')
-                .delete()
-                .eq('id', replyId)
-                .eq('user_id', myUserId);
-            if (error) throw error;
+            if (!await boardDelete('community_replies', replyId)) return;
             openCommunityDetailModal(postId);
         } catch (err) {
             console.error('CommReply delete error:', err);
@@ -7970,17 +7988,18 @@ ${fields}
         if (!content || !content.trim()) { alert('내용을 입력해주세요.'); return; }
         try {
             btn.disabled = true; btn.innerText = '수정 중...';
-            const myUserId = getOrCreateUserId();
-            const { error } = await supabase
+            await ensureAnonSession();
+            const { data: changed, error } = await supabase
                 .from('community_replies')
                 .update({ content })
                 .eq('id', replyId)
-                .eq('user_id', myUserId);
+                .select('id');
             if (error) throw error;
+            if (!changed || !changed.length) { alert(BOARD_NOT_MINE); return; }
             openCommunityDetailModal(postId);
         } catch (err) {
             console.error('Update comm reply error:', err);
-            alert('수정 중 오류가 발생했습니다.');
+            alert(boardErrorText(err, '수정 중 오류가 발생했습니다.'));
         } finally {
             if (btn) { btn.disabled = false; btn.innerText = '💾 수정 완료'; }
         }
